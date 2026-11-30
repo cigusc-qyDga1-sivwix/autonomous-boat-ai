@@ -44,6 +44,10 @@ if __package__:
     from .justified_main_points import justified_selection, justified_stakes, VERSION as JUSTIFIED_POINTS_VERSION
     from .conditional_second_primary import diversify as diversify_second_pair
     from .conditional_one_mark_v26 import rescore as rescore_conditional_v26
+    from .conditional_exhibition_v27 import (
+        rescore as rescore_conditional_v27, status_report as conditional_v27_status,
+        MODEL as FORMAL_CONDITIONAL_V27_MODEL, ACTIVATION_UTC as FORMAL_CONDITIONAL_V27_ACTIVATION_UTC,
+    )
     from .learned_formal import load_model as load_learned_model, apply as apply_learned_primary, VERSION as LEARNED_MAIN_MODEL
     from .learned_conditional_shadow import build as build_learned_conditional_shadow
     from .learned_exhibition_ablation import build as build_learned_exhibition_ablation
@@ -73,6 +77,10 @@ else:
     from justified_main_points import justified_selection, justified_stakes, VERSION as JUSTIFIED_POINTS_VERSION
     from conditional_second_primary import diversify as diversify_second_pair
     from conditional_one_mark_v26 import rescore as rescore_conditional_v26
+    from conditional_exhibition_v27 import (
+        rescore as rescore_conditional_v27, status_report as conditional_v27_status,
+        MODEL as FORMAL_CONDITIONAL_V27_MODEL, ACTIVATION_UTC as FORMAL_CONDITIONAL_V27_ACTIVATION_UTC,
+    )
     from learned_formal import load_model as load_learned_model, apply as apply_learned_primary, VERSION as LEARNED_MAIN_MODEL
     from learned_conditional_shadow import build as build_learned_conditional_shadow
     from learned_exhibition_ablation import build as build_learned_exhibition_ablation
@@ -883,7 +891,8 @@ def interaction_primary(previous: dict, racers: list[dict], frozen_at: str, cuto
                         site_weather_verified: bool = False,
                         entry_aware: bool = False, linked_ranked: list[dict] | None = None,
                         conditional_second_main: bool = False,
-                        formal_conditional_v26: bool = False) -> tuple[list[dict], dict]:
+                        formal_conditional_v26: bool = False,
+                        formal_conditional_v27: bool = False) -> tuple[list[dict], dict]:
     """Forward-only main tickets. Existing main forecast is an A/B control."""
     if scored_weights is not None and (len(scored_weights) != 6 or
             any(number(value) is None or value <= 0 for value in scored_weights)):
@@ -1016,7 +1025,8 @@ def interaction_primary(previous: dict, racers: list[dict], frozen_at: str, cuto
                 and exhibition_verified and conditional_second_main):
             raise ValueError('v2.6 requires verified linked exhibition')
         source_total = sum(x['relative_score'] for x in ranked)
-        trial, conditional_v26_meta = rescore_conditional_v26(
+        scorer = rescore_conditional_v27 if formal_conditional_v27 else rescore_conditional_v26
+        trial, conditional_v26_meta = scorer(
             [{'combination': x['combination'],
               'relative_score': x['relative_score'] / source_total} for x in ranked],
             racers, frozen_at_utc=frozen_at, cutoff_at_utc=cutoff.isoformat())
@@ -1073,6 +1083,32 @@ def interaction_primary(previous: dict, racers: list[dict], frozen_at: str, cuto
                 selected, ranked, dynamic_meta, result["scenario_assumptions"])
             dynamic_meta["ticket_reasons"] = ticket_reasons
             dynamic_meta["selected_point_count"] = len(selected)
+        if formal_conditional_v27:
+            # Compare against the exact SAME-time v2.6 selection at its own
+            # point count. The eligible pool is the union of both justified
+            # selections, so matching points never invents an unsupported bet.
+            control, control_details = interaction_primary(
+                previous, racers, frozen_at, cutoff, tactics=tactics,
+                scored_weights=scored_weights, adaptive_points=adaptive_points,
+                justified_points=justified_points, exhibition_verified=exhibition_verified,
+                site_weather_verified=site_weather_verified, entry_aware=entry_aware,
+                linked_ranked=linked_ranked, conditional_second_main=conditional_second_main,
+                formal_conditional_v26=True, formal_conditional_v27=False)
+            target = len(control)
+            permitted = {x['combination'] for x in selected} | {x['combination'] for x in control}
+            selected = [x for x in ranked if x['combination'] in permitted][:target]
+            if len(selected) != target:
+                raise ValueError('v2.7 missing justified matched-point candidates')
+            count = target
+            dynamic_meta['selected_point_count'] = target
+            dynamic_meta['matched_point_control'] = 'same-time-v2.6-union-of-justified-candidates'
+            supported_reasons = {**control_details['point_policy'].get('ticket_reasons', {}),
+                                 **dynamic_meta.get('ticket_reasons', {})}
+            dynamic_meta['ticket_reasons'] = {
+                x['combination']: supported_reasons[x['combination']] for x in selected}
+            if conditional_second_meta:
+                conditional_second_meta['substep_before_v27_matched_selection'] = True
+            conditional_v26_meta['matched_point_control_count'] = target
     elif adaptive_points:
         selected, dynamic_meta = allocate_dynamic(ranked)
         count = len(selected)
@@ -1240,6 +1276,10 @@ def prediction(race: dict, venue: str, race_number: int, phase: str,
         formal_head_risk_v25_active and phase == 'exhibition'
         and now.astimezone(UTC) >= FORMAL_CONDITIONAL_V26_ACTIVATION_UTC
         and cutoff.astimezone(UTC) > FORMAL_CONDITIONAL_V26_ACTIVATION_UTC)
+    formal_conditional_v27_active = (
+        formal_conditional_v26_active
+        and now.astimezone(UTC) >= FORMAL_CONDITIONAL_V27_ACTIVATION_UTC
+        and cutoff.astimezone(UTC) > FORMAL_CONDITIONAL_V27_ACTIVATION_UTC)
     weights, racers = features(race, phase)
     # Program grade comes from a named, pre-race API field. Do not infer it
     # from the venue or retroactively enrich frozen predictions.
@@ -1370,7 +1410,8 @@ def prediction(race: dict, venue: str, race_number: int, phase: str,
             linked_ranked=promoted.get("ranked_outcomes") if linked_active else None,
             conditional_second_main=conditional_second_active,
             formal_conditional_v26=(formal_conditional_v26_active
-                and pre_cutoff_leg_gate.get('final_eligible') is True))
+                and pre_cutoff_leg_gate.get('final_eligible') is True),
+            formal_conditional_v27=formal_conditional_v27_active)
         if formal_conditional_v26_active and pre_cutoff_leg_gate.get('final_eligible') is True:
             control_bets, control_meta = interaction_primary(
                 promoted, racers, frozen_at, cutoff,
@@ -1380,10 +1421,11 @@ def prediction(race: dict, venue: str, race_number: int, phase: str,
                 exhibition_verified=True,
                 site_weather_verified=bool(selected_weather and selected_weather.get('site_observed')),
                 entry_aware=entry_active, linked_ranked=promoted.get('ranked_outcomes'),
-                conditional_second_main=conditional_second_active, formal_conditional_v26=False)
+                conditional_second_main=conditional_second_active,
+                formal_conditional_v26=formal_conditional_v27_active, formal_conditional_v27=False)
             formal_conditional_v26_meta = {
                 **interaction_meta['formal_conditional_v26'],
-                'control_model': FORMAL_HEAD_RISK_V25_MODEL,
+                'control_model': FORMAL_CONDITIONAL_V26_MODEL if formal_conditional_v27_active else FORMAL_HEAD_RISK_V25_MODEL,
                 'control_bets': control_bets,
                 'control_ranked_sha256': stable_hash({'ranked': control_meta['ranked_outcomes']}),
                 'main_ranked_sha256': stable_hash({'ranked': interaction_meta['ranked_outcomes']}),
@@ -1444,7 +1486,9 @@ def prediction(race: dict, venue: str, race_number: int, phase: str,
                 })
         if linked_active and promoted.get("ranked_source") != "linked-four-factor-venue-st-wake-120":
             raise ValueError("Linked primary source missing; no simplified fallback")
-        chosen_model = (FORMAL_CONDITIONAL_V26_MODEL if formal_conditional_v26_active
+        chosen_model = (FORMAL_CONDITIONAL_V27_MODEL if formal_conditional_v27_active
+                        and pre_cutoff_leg_gate.get('final_eligible') is True else
+                        FORMAL_CONDITIONAL_V26_MODEL if formal_conditional_v26_active
                         and pre_cutoff_leg_gate.get('final_eligible') is True else
                         FORMAL_HEAD_RISK_V25_MODEL if formal_head_risk_v25_active else
                         FORMAL_INSIGHT_V24_MODEL if formal_insight_v24_active else
@@ -1769,6 +1813,11 @@ def prediction(race: dict, venue: str, race_number: int, phase: str,
     if formal_conditional_v26_meta:
         reason = ('正式v2.6：1着頭評価を維持し、実進入・平均ST・まわり足で条件付き2/3着を再評価／'
                   + str(len(bets)) + '点・仮想5万円・未校正')
+    if formal_conditional_v27_active and formal_conditional_v26_meta:
+        applied = formal_conditional_v26_meta.get('status') == 'APPLIED_UNCALIBRATED'
+        reason = ('正式v2.7：通常展示6艇から攻防と連動を再評価／'
+                  + ('条件補正適用' if applied else '補正条件不成立・元評価を保持')
+                  + '／' + str(len(bets)) + '点・仮想5万円・未校正')
     if formal_head_risk_v25_active and not formal_conditional_v26_meta:
         reason = ("正式v2.5：実進入・合法平均ST差と旋回/行き足で逃げ失敗の頭候補を条件付き再配分／" +
                   str(len(bets)) + "点・仮想5万円・未校正") if phase == "exhibition" and pre_cutoff_leg_gate.get("final_eligible") is True else "v2.5対象・展示未確認のため旧v2.3相当／仮想5万円・暫定"
@@ -1784,6 +1833,8 @@ def prediction(race: dict, venue: str, race_number: int, phase: str,
         **({"formal_insight_v24": formal_insight_v24_meta} if formal_insight_v24_meta else {}),
         **({"formal_head_risk_v25": formal_head_risk_v25_meta} if formal_head_risk_v25_meta else {}),
         **({"formal_conditional_v26": formal_conditional_v26_meta} if formal_conditional_v26_meta else {}),
+        **({"formal_conditional_v27": formal_conditional_v26_meta}
+           if formal_conditional_v27_active and formal_conditional_v26_meta else {}),
         **({"role_skill_shadow": promoted["role_skill_shadow"]} if promoted.get("role_skill_shadow") else {}),
         **({"venue_motor_exhibition_shadow": promoted["venue_motor_exhibition_shadow"]}
            if promoted.get("venue_motor_exhibition_shadow") else {}),
@@ -1792,10 +1843,10 @@ def prediction(race: dict, venue: str, race_number: int, phase: str,
         **({"head_coverage_control": promoted["head_coverage_control"]} if promoted.get("head_coverage_control") else {}),
         **({"venue_tactics_v2": promoted["venue_tactics_v2"],
             "venue_tactics_ab": promoted["venue_tactics_ab"]}
-           if chosen_model in (FORMAL_CONDITIONAL_V26_MODEL, FORMAL_HEAD_RISK_V25_MODEL, FORMAL_INSIGHT_V24_MODEL, CONDITIONAL_SECOND_MAIN_MODEL, LINKED_MAIN_MODEL, VENUE_TACTICS_MODEL, POINT_FREE_MODEL) else {}),
+           if chosen_model in (FORMAL_CONDITIONAL_V27_MODEL, FORMAL_CONDITIONAL_V26_MODEL, FORMAL_HEAD_RISK_V25_MODEL, FORMAL_INSIGHT_V24_MODEL, CONDITIONAL_SECOND_MAIN_MODEL, LINKED_MAIN_MODEL, VENUE_TACTICS_MODEL, POINT_FREE_MODEL) else {}),
         **({"postrace_conditional_v13": promoted["postrace_conditional_v13"],
             "postrace_conditional_control": promoted["postrace_conditional_control"]}
-           if chosen_model in (FORMAL_CONDITIONAL_V26_MODEL, FORMAL_HEAD_RISK_V25_MODEL, FORMAL_INSIGHT_V24_MODEL, CONDITIONAL_SECOND_MAIN_MODEL, LINKED_MAIN_MODEL, POSTRACE_CONDITIONAL_MODEL, VENUE_TACTICS_MODEL, POINT_FREE_MODEL) else {}),
+           if chosen_model in (FORMAL_CONDITIONAL_V27_MODEL, FORMAL_CONDITIONAL_V26_MODEL, FORMAL_HEAD_RISK_V25_MODEL, FORMAL_INSIGHT_V24_MODEL, CONDITIONAL_SECOND_MAIN_MODEL, LINKED_MAIN_MODEL, POSTRACE_CONDITIONAL_MODEL, VENUE_TACTICS_MODEL, POINT_FREE_MODEL) else {}),
         **({"four_factor": promoted["four_factor"],
             "venue_surface_v1": promoted.get("venue_surface_v1"),
             "venue_surface_ab": promoted.get("venue_surface_ab")} if four_factor else {}),
@@ -2043,7 +2094,12 @@ def build(existing: dict | None, payload: dict, now: datetime, source_url: str,
                 and runtime_now.astimezone(UTC) >= FORMAL_CONDITIONAL_V26_ACTIVATION_UTC
                 and cutoff.astimezone(UTC) > FORMAL_CONDITIONAL_V26_ACTIVATION_UTC
                 and any(v.get('phase') == 'exhibition' for v in record['versions']))
+            formal_conditional_v27_active = (
+                formal_conditional_v26_active
+                and runtime_now.astimezone(UTC) >= FORMAL_CONDITIONAL_V27_ACTIVATION_UTC
+                and cutoff.astimezone(UTC) > FORMAL_CONDITIONAL_V27_ACTIVATION_UTC)
             expected_main = (LEARNED_MAIN_MODEL if ACTIVE_LEARNED_MODEL is not None else
+                             FORMAL_CONDITIONAL_V27_MODEL if formal_conditional_v27_active else
                              FORMAL_CONDITIONAL_V26_MODEL if formal_conditional_v26_active else
                              FORMAL_HEAD_RISK_V25_MODEL if formal_head_risk_v25_active else
                              FORMAL_INSIGHT_V24_MODEL if formal_insight_v24_active else
@@ -2201,7 +2257,7 @@ def build(existing: dict | None, payload: dict, now: datetime, source_url: str,
                 and sum(bool(v.get("weather_refresh")) for v in record["versions"]) < 2)
             v26_input_recheck = bool(
                 record["versions"]
-                and record["versions"][-1].get("model_version") == FORMAL_CONDITIONAL_V26_MODEL
+                and record["versions"][-1].get("model_version") in (FORMAL_CONDITIONAL_V27_MODEL, FORMAL_CONDITIONAL_V26_MODEL)
                 and record["versions"][-1].get("phase") == "exhibition"
                 and (record["versions"][-1].get("exhibition_input_check") or {}).get("verified_before_freeze") is not True
                 and preview_ready)
@@ -2230,7 +2286,7 @@ def build(existing: dict | None, payload: dict, now: datetime, source_url: str,
                         continue  # No delayed upgrade, regardless of the initial clock.
                     # v2.6 must never inherit a false formal exhibition gate from
                     # a prior snapshot: verify the actual source AGAIN in this run.
-                    if upgrade.get("model_version") in (FORMAL_CONDITIONAL_V26_MODEL, LEARNED_MAIN_MODEL):
+                    if upgrade.get("model_version") in (FORMAL_CONDITIONAL_V27_MODEL, FORMAL_CONDITIONAL_V26_MODEL, LEARNED_MAIN_MODEL):
                         if (phase_to_promote != "exhibition" or not preview_ready
                                 or not numeric_exhibition_matches_snapshot(candidate_now, upgrade)):
                             continue
@@ -2330,7 +2386,7 @@ def build(existing: dict | None, payload: dict, now: datetime, source_url: str,
                       "role_coverage", "role_changes", "head_coverage_control", "postrace_conditional_v13",
                       "postrace_conditional_control", "venue_tactics_v2", "venue_tactics_ab", "point_free_control", "point_free_provenance",
                       "role_skill_shadow", "venue_motor_exhibition_shadow", "interaction_primary",
-                      "three_leg_primary", "formal_insight_v24", "formal_head_risk_v25", "formal_conditional_v26",
+                      "three_leg_primary", "formal_insight_v24", "formal_head_risk_v25", "formal_conditional_v26", "formal_conditional_v27",
                       "attack_defence_shadow", "grade_context", "grade_competition_shadow", "strong_field_diagnostic",
                       "coverage_reselection_shadow", "hidden_path_shadow",
                       "exhibition_input_check", "relative_scores_uncalibrated", "learned_formal", "third_place_pilot",
@@ -2345,7 +2401,7 @@ def build(existing: dict | None, payload: dict, now: datetime, source_url: str,
         # This is a derived, non-hashed display gate. Do not alter any frozen
         # baseline/exhibition snapshot or re-create SHA with post-race facts.
         r["entry_exhibition_gate"] = summarize_gate(current, local_day)
-        if (r.get("model_version") in (FORMAL_CONDITIONAL_V26_MODEL, LEARNED_MAIN_MODEL)
+        if (r.get("model_version") in (FORMAL_CONDITIONAL_V27_MODEL, FORMAL_CONDITIONAL_V26_MODEL, LEARNED_MAIN_MODEL)
                 and r.get("phase") == "exhibition"
                 and (r.get("exhibition_input_check") or {}).get("verified_before_freeze") is not True):
             r["entry_exhibition_gate"].update(
@@ -3140,6 +3196,8 @@ def main():
     # A successful GET with no scheduled races still writes a factual empty dashboard.
     write_json(path, ledger)
     write_json(args.out_dir / "latest.json", webapp)
+    write_json(args.out_dir / 'conditional-v27-status-latest.json',
+               conditional_v27_status(webapp['forecast_races'], day))
     # Small read-only forward roster. Each row is derived from the already
     # frozen forecast, never from unofficial or official postrace results.
     roster_clock = now if args.input_json else datetime.now(UTC)
@@ -3190,3 +3248,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/autonomous_daily.py'
+      - 'scripts/conditional_exhibition_v27.py'
+      - 'tests/test_conditional_exhibition_v27.py'
       - 'scripts/learned_formal.py'
       - 'scripts/outside_head_forward_shadow_v1.py'
       - 'tests/test_outside_head_forward_shadow_v1.py'
@@ -149,6 +151,7 @@ jobs:
           node-version: '22'
       - name: Validate canonical main model bridge before forecasting
         run: |
+          python -m unittest discover -s tests -p test_conditional_exhibition_v27.py
           node --check scripts/main_v07_bridge.js
           node --check scripts/main_v09_bridge.js
           node --check scripts/main_four_factor_bridge.js
@@ -525,3 +528,4 @@ jobs:
             boat-lab-second-chance-status.json
           if-no-files-found: ignore
           retention-days: 3
+

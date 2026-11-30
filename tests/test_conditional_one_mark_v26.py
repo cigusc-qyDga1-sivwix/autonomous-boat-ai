@@ -85,7 +85,10 @@ def test_formal_code_holds_future_gate_and_freezes_same_time_control():
     from pathlib import Path
     code = Path("scripts/autonomous_daily.py").read_text(encoding="utf-8")
     assert "FORMAL_CONDITIONAL_V26_ACTIVATION_UTC" in code
-    assert "formal_conditional_v26=False" in code
+    # v2.7's paired control explicitly disables v2.7 and keeps v2.6 active;
+    # historical v2.6 calls still use the v2.5 control branch.
+    assert "formal_conditional_v27=False" in code
+    assert "FORMAL_CONDITIONAL_V26_MODEL if formal_conditional_v27_active else FORMAL_HEAD_RISK_V25_MODEL" in code
     assert "'control_bets': control_bets" in code
     assert "'same_point_count': len(bets) == len(control_bets)" in code
     assert "pre_cutoff_leg_gate.get('final_eligible') is True" in code
@@ -99,3 +102,4 @@ def test_v26_upgrade_requires_explicit_live_exhibition_validation():
     assert 'v26_input_recheck = bool(' in source
     assert 'v26展示6艇' not in source or '保存時照合が未確認' in source
     assert 'final_eligible=False, buy_allowed=False' in source
+

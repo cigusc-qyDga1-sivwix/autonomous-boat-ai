@@ -138,6 +138,21 @@ class ConditionalExhibitionV27Tests(unittest.TestCase):
         self.assertEqual(output, scores)
         self.assertEqual(meta['status'], 'BEFORE_ACTIVATION')
 
+    def test_available_slow_turn_can_veto_fast_ordinary_head_signal(self):
+        scores, boats = source()
+        for boat in boats:
+            boat['original_exhibition'] = {'turn_time': 5.60}
+        boats[3]['original_exhibition']['turn_time'] = 5.90
+        # Also test a partial original set: missing other boats must not erase
+        # the observed turn disadvantage of this particular attacker.
+        for partial in (False, True):
+            sample = deepcopy(boats)
+            if partial:
+                sample[5].pop('original_exhibition')
+            output, meta = run(scores, sample)
+            self.assertFalse(any(x['lane'] == 4 for x in meta['head_adjustments']))
+            self.assertEqual(len(meta['implementation_sha256']), 64)
+
     def test_detailed_evidence_is_used_without_ordinary_double_count(self):
         scores, boats = source()
         for boat in boats:

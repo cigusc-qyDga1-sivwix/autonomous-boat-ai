@@ -7,7 +7,9 @@ choice when its complete evidence is available. Every run records its mode.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import hashlib
 from math import isfinite
+from pathlib import Path
 
 try:
     from .conditional_one_mark_v26 import rescore as legacy_rescore
@@ -31,6 +33,7 @@ def rescore(ranked, racers, *, frozen_at_utc, cutoff_at_utc):
     frozen = datetime.fromisoformat(frozen_at_utc.replace('Z', '+00:00'))
     audit = {
         'version': VERSION, 'model_role': 'formal_primary', 'calibrated': False,
+        'implementation_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         'generated_pre_cutoff': True, 'result_data_used': False, 'odds_used': False,
         'frozen_at_utc': frozen_at_utc, 'no_additional_stake': True,
         'status': 'BEFORE_ACTIVATION', 'evidence_mode': 'unavailable',
@@ -60,6 +63,17 @@ def rescore(ranked, racers, *, frozen_at_utc, cutoff_at_utc):
     for course in range(2, 7):
         attacker = by_course[course]
         receiver = by_course[course - 1]
+        # Available original turn measurements can contradict a fast straight
+        # or displayed ST. Do not discard that evidence merely because some
+        # other boat lacks the full detailed six-boat set.
+        original_attacker = next(b for b in racers if b['course'] == course)
+        original_receiver = next(b for b in racers if b['course'] == course - 1)
+        original_inside = next(b for b in racers if b['course'] == 1)
+        turn_attacker = _number((original_attacker.get('original_exhibition') or {}).get('turn_time'), 4, 15)
+        turn_receiver = _number((original_receiver.get('original_exhibition') or {}).get('turn_time'), 4, 15)
+        turn_inside = _number((original_inside.get('original_exhibition') or {}).get('turn_time'), 4, 15)
+        if turn_attacker is not None and turn_receiver is not None and turn_attacker > turn_receiver + .05:
+            continue
         avg_edge = receiver['avg'] - attacker['avg']
         st_edge = receiver['st'] - attacker['st']
         time_edge = receiver['time'] - attacker['time']
@@ -75,7 +89,8 @@ def rescore(ranked, racers, *, frozen_at_utc, cutoff_at_utc):
             })
             # A receiver advantage alone does not justify predicting an
             # outside winner: require corroboration versus actual course 1.
-            if (inside['avg'] - attacker['avg'] >= .015 - 1e-9
+            if (not (turn_attacker is not None and turn_inside is not None and turn_attacker > turn_inside + .05)
+                    and inside['avg'] - attacker['avg'] >= .015 - 1e-9
                     and inside['st'] - attacker['st'] >= .025 - 1e-9
                     and inside['time'] - attacker['time'] >= .025 - 1e-9):
                 head_changes[course] = 1.08
@@ -144,6 +159,7 @@ def status_report(forecasts, event_date):
         rows.append({
             'venue': row['venue'], 'race': row['race'], 'frozen_at_utc': row['frozen_at_utc'],
             'snapshot_sha256': row.get('sha256'), 'status': proof.get('status'),
+            'implementation_sha256': proof.get('implementation_sha256'),
             'evidence_mode': proof.get('evidence_mode'),
             'ordinary_six_boats_complete': proof.get('ordinary_six_boats_complete'),
             'head_adjustment_count': len(proof.get('head_adjustments', [])),

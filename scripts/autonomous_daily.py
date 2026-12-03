@@ -41,6 +41,7 @@ if __package__:
     from .interaction_scenarios import evaluate as evaluate_interactions, VERSION as INTERACTION_VERSION
     from .racer_course_tactics import profile as validate_tactics_profile, pairwise_note as tactic_pair
     from .adaptive_main_points import allocate_dynamic, stake_dynamic, VERSION as ADAPTIVE_POINTS_VERSION
+    from .formal_head_options import apply as apply_formal_head_options
     from .justified_main_points import justified_selection, justified_stakes, VERSION as JUSTIFIED_POINTS_VERSION
     from .conditional_second_primary import diversify as diversify_second_pair
     from .conditional_one_mark_v26 import rescore as rescore_conditional_v26
@@ -74,6 +75,7 @@ else:
     from interaction_scenarios import evaluate as evaluate_interactions, VERSION as INTERACTION_VERSION
     from racer_course_tactics import profile as validate_tactics_profile, pairwise_note as tactic_pair
     from adaptive_main_points import allocate_dynamic, stake_dynamic, VERSION as ADAPTIVE_POINTS_VERSION
+    from formal_head_options import apply as apply_formal_head_options
     from justified_main_points import justified_selection, justified_stakes, VERSION as JUSTIFIED_POINTS_VERSION
     from conditional_second_primary import diversify as diversify_second_pair
     from conditional_one_mark_v26 import rescore as rescore_conditional_v26
@@ -2202,6 +2204,7 @@ def build(existing: dict | None, payload: dict, now: datetime, source_url: str,
                                 new, ACTIVE_LEARNED_MODEL)
                         except (ValueError, KeyError, TypeError, OverflowError):
                             pass  # Research-only; preserve the checked main snapshot.
+                    apply_formal_head_options(new, cutoff, completed_at)
                     new["sha256"] = stable_hash({k: v for k, v in new.items() if k != "sha256"})
                     before = record["versions"][-1] if record["versions"] else None
                     if before:
@@ -2341,6 +2344,7 @@ def build(existing: dict | None, payload: dict, now: datetime, source_url: str,
                             "new_quality": current_context_quality,
                             "reason": "Newly captured player/frame fields before cutoff; old snapshot retained",
                         }
+                    apply_formal_head_options(upgrade, cutoff, completed_at)
                     upgrade["sha256"] = stable_hash({
                         k: v for k, v in upgrade.items() if k != "sha256"
                     })
@@ -2389,7 +2393,7 @@ def build(existing: dict | None, payload: dict, now: datetime, source_url: str,
                       "three_leg_primary", "formal_insight_v24", "formal_head_risk_v25", "formal_conditional_v26", "formal_conditional_v27",
                       "attack_defence_shadow", "grade_context", "grade_competition_shadow", "strong_field_diagnostic",
                       "coverage_reselection_shadow", "hidden_path_shadow",
-                      "exhibition_input_check", "relative_scores_uncalibrated", "learned_formal", "third_place_pilot",
+                      "exhibition_input_check", "formal_head_options", "relative_scores_uncalibrated", "learned_formal", "third_place_pilot",
                       "inside_survival_research", "learned_conditional_shadow",
                       "experimental_race_flow",
                       "learned_exhibition_ablation", "learned_wind_direction_v1", "expert_scenario_portfolio_shadow",

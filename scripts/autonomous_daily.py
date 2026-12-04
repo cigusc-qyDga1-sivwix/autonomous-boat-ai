@@ -35,6 +35,7 @@ if __package__:
     from .strong_field_diagnostic import analyze as analyze_strong_field
     from .coverage_reselection_shadow import review as review_coverage_shadow
     from .exhibition_bridge import available_rows, inject, verified_original_for_openapi
+    from .official_beforeinfo import fetch_many as fetch_official_preview_fallback
     from .official_withdrawals import fetch_notices, match_lanes
     from .entry_exhibition_gate import validated_preview, summarize_gate
     from .venue_profiles import get_profile, adjust_weights as adjust_venue_weights
@@ -69,6 +70,7 @@ else:
     from strong_field_diagnostic import analyze as analyze_strong_field
     from coverage_reselection_shadow import review as review_coverage_shadow
     from exhibition_bridge import available_rows, inject, verified_original_for_openapi
+    from official_beforeinfo import fetch_many as fetch_official_preview_fallback
     from official_withdrawals import fetch_notices, match_lanes
     from entry_exhibition_gate import validated_preview, summarize_gate
     from venue_profiles import get_profile, adjust_weights as adjust_venue_weights
@@ -214,8 +216,9 @@ def select_exhibition_source(race: dict, research_row: dict | None, now: datetim
             return race, None, "unavailable"
         captured = now.astimezone(UTC).isoformat()
         live = {**race, "_exhibition_origin": {
-            "source": "BoatraceOpenAPI",
-            "captured_at_utc": captured,
+            "source": "BOAT_RACE_official_beforeinfo" if race.get("_official_preview_sha256") else "BoatraceOpenAPI",
+            "response_sha256": race.get("_official_preview_sha256"),
+            "captured_at_utc": race.get("_preview_refresh_received_at_utc") if race.get("_official_preview_sha256") else captured,
             "forecast_run_utc": captured,
             "captured_before_cutoff": True,
             "source_observation_time": "not_provided",
@@ -223,6 +226,8 @@ def select_exhibition_source(race: dict, research_row: dict | None, now: datetim
             "refresh_received_at_utc": race.get("_preview_refresh_received_at_utc"),
             "metrics": [],
         }}
+        if race.get("_official_preview_sha256"):
+            return live, None, "official_beforeinfo"
         # The OpenAPI six-boat preview remains canonical. It does not include
         # the optional original-exhibition lap/turn/straight measurements.
         # Enrich ONLY when an independently captured CSV preview satisfies
@@ -283,7 +288,7 @@ def numeric_exhibition_matches_snapshot(candidate: dict, snapshot: dict) -> bool
     if snapshot.get("phase") != "exhibition" or not preview_complete(candidate):
         return False
     origin = candidate.get("_exhibition_origin") or {}
-    if (origin.get("source") not in ("BoatraceOpenAPI", "BoatraceCSV")
+    if (origin.get("source") not in ("BoatraceOpenAPI", "BoatraceCSV", "BOAT_RACE_official_beforeinfo")
             or origin.get("captured_before_cutoff") is not True):
         return False
     applied = snapshot.get("racers")
@@ -2153,7 +2158,7 @@ def build(existing: dict | None, payload: dict, now: datetime, source_url: str,
                 # Compare the actual six-boat source input against the most
                 # recently frozen version, not just a CSV timestamp.
                 live_measurements_changed = bool(
-                    selected_source == "openapi" and existing_exhibition
+                    selected_source in ("openapi", "official_beforeinfo") and existing_exhibition
                     and not numeric_exhibition_matches_snapshot(candidate, existing_exhibition[-1]))
                 original_v1_gain = bool(
                     original_v1_attached and existing_exhibition
@@ -2948,6 +2953,26 @@ def refresh_missing_previews(payload: dict, day: str, now: datetime, *, first_on
             status["attempts"].append({"source": endpoint, "status": "OK", "updated": updated})
         except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
             status["attempts"].append({"source": endpoint, "status": type(exc).__name__})
+    # Same upstream mirrored twice can be stale. Use the official public
+    # before-info page only for still-missing imminent races, not predictions/results.
+    if targets:
+        work = [(c, n, cutoff_of(row), row) for (c, n), row in targets.items()]
+        for key, url, preview, recorded, digest, reason in fetch_official_preview_fallback(work):
+            status["attempts"].append({"source": url, "race_id": key,
+                                       "status": reason, "updated": int(bool(preview))})
+            if not preview:
+                continue
+            code, n = key.split("-")
+            candidate = targets.get((code, n))
+            if (candidate is None or not preview_complete({"preview": preview})
+                    or datetime.now(UTC) >= cutoff_of(candidate) - timedelta(minutes=3)):
+                continue
+            candidate["preview"] = preview
+            candidate["_preview_refresh_source_url"] = url
+            candidate["_preview_refresh_received_at_utc"] = recorded
+            candidate["_official_preview_sha256"] = digest
+            status["updated"].append(key)
+            del targets[(code,n)]
     status["remaining"] = len(targets)
     status["remaining_ids"] = [f"{c}-{n}" for c, n in targets]
     return status
@@ -3252,4 +3277,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

@@ -6,20 +6,20 @@
   "excluded_venues": [
     "江戸川"
   ],
-  "exhibition_changed_bet_count": 64,
+  "exhibition_changed_bet_count": 63,
   "exhibition_input_mismatch_rejected_this_run": 0,
   "exhibition_input_verified_race_count": 75,
   "exhibition_race_count": 75,
   "exhibition_similarity_audit": {
     "different_model_baseline_pairs": 75,
     "formal_exhibition_races": 75,
-    "formal_venue_original_v1_overlay_races": 63,
+    "formal_venue_original_v1_overlay_races": 62,
     "learned_primary_feature_contract": "conditional-choice-v1 and independently versioned original-exhibition venue profile",
     "learned_primary_uses_original_turn_lap_straight_features": false,
     "matched_six_boat_exhibition": 75,
     "note": "Identical tickets may be valid. Pre/post differences combine all changed before-race inputs, not just exhibition. The learned primary currently uses exhibition_time and exhibition_st, not original turn/lap/straight metrics. No postrace data used.",
     "original_v1_different_policy_baseline_pairs": 0,
-    "original_v1_formal_overlay_races": 63,
+    "original_v1_formal_overlay_races": 62,
     "same_model_baseline_pairs": 0,
     "same_model_different_tickets_or_stakes": 0,
     "same_model_identical_first_head": 0,
@@ -34,9 +34,9 @@
     "same_time_learned_ablation_ticket_changes": 0,
     "sampled_frozen_pairs": [],
     "schema": "boatlabs.exhibition_similarity_audit.v1",
-    "six_boat_lap_metric_available": 63,
-    "six_boat_straight_metric_available": 59,
-    "six_boat_turn_metric_available": 63,
+    "six_boat_lap_metric_available": 62,
+    "six_boat_straight_metric_available": 58,
+    "six_boat_turn_metric_available": 62,
     "with_baseline_snapshot": 75
   },
   "expert_scenario_portfolio_study": {
@@ -341181,27 +341181,37 @@
       "bets": [
         {
           "combination": "1-2-3",
-          "relative_score": 0.1242781162324054,
-          "virtual_yen": 13000
+          "relative_score": 0.11341104004185236,
+          "virtual_yen": 9000
         },
         {
           "combination": "1-2-4",
-          "relative_score": 0.10224715526370591,
-          "virtual_yen": 11000
-        },
-        {
-          "combination": "1-3-2",
-          "relative_score": 0.07453509802556561,
+          "relative_score": 0.09670303786610525,
           "virtual_yen": 8000
         },
         {
+          "combination": "1-3-2",
+          "relative_score": 0.07113927786004663,
+          "virtual_yen": 6000
+        },
+        {
+          "combination": "1-4-2",
+          "relative_score": 0.04996487797846822,
+          "virtual_yen": 5000
+        },
+        {
+          "combination": "1-2-5",
+          "relative_score": 0.04774818059061359,
+          "virtual_yen": 4000
+        },
+        {
           "combination": "2-1-3",
-          "relative_score": 0.03479504601517657,
+          "relative_score": 0.033901829694697495,
           "virtual_yen": 10000
         },
         {
           "combination": "2-1-4",
-          "relative_score": 0.02881912805309014,
+          "relative_score": 0.02910145958192967,
           "virtual_yen": 8000
         }
       ],
@@ -341216,7 +341226,7 @@
           {
             "follower_course": 2,
             "follower_lane": 2,
-            "follower_readiness": 0.8213,
+            "follower_readiness": 0.8225,
             "head_course": 1,
             "head_lane": 1,
             "inside": [],
@@ -341226,23 +341236,23 @@
           {
             "follower_course": 3,
             "follower_lane": 3,
-            "follower_readiness": 0.5277,
+            "follower_readiness": 0.542,
             "head_course": 2,
             "head_lane": 2,
             "inside": [
               {
                 "course": 1,
                 "lane": 1,
-                "risk": 0.2436
+                "risk": 0.2452
               }
             ],
-            "pressure": 0.3393,
+            "pressure": 0.3411,
             "tactic": "差し・まくり両にらみ"
           },
           {
             "follower_course": 4,
             "follower_lane": 4,
-            "follower_readiness": 0.756,
+            "follower_readiness": 0.7591,
             "head_course": 3,
             "head_lane": 3,
             "inside": [
@@ -341263,7 +341273,7 @@
           {
             "follower_course": 5,
             "follower_lane": 5,
-            "follower_readiness": 0.6052,
+            "follower_readiness": 0.5954,
             "head_course": 4,
             "head_lane": 4,
             "inside": [
@@ -341289,7 +341299,7 @@
           {
             "follower_course": 6,
             "follower_lane": 6,
-            "follower_readiness": 0.7671,
+            "follower_readiness": 0.7751,
             "head_course": 5,
             "head_lane": 5,
             "inside": [
@@ -341361,11 +341371,7 @@
         "exhibition_f_count": 0,
         "motor_zero_percent_count": 0,
         "notes": "平均STの0.00は中立補完、展示Fは速いSTとして加点しない",
-        "original_exhibition_metrics": [
-          "lap_time",
-          "turn_time",
-          "straight_time"
-        ]
+        "original_exhibition_metrics": []
       },
       "entry_exhibition_gate": {
         "buy_allowed": false,
@@ -341388,25 +341394,6 @@
         "status": "verified"
       },
       "evidence": "展示・場内気象あり・展示あり",
-      "exhibition_change": {
-        "added": [
-          "2-1-3",
-          "2-1-4"
-        ],
-        "allocation_changed": true,
-        "bets_changed": true,
-        "comparison_phase": "baseline",
-        "head_changed": false,
-        "new_point_count": 5,
-        "new_top": "1-2-3",
-        "previous_point_count": 6,
-        "previous_top": "1-2-4",
-        "removed": [
-          "1-2-5",
-          "1-2-6",
-          "1-4-2"
-        ]
-      },
       "exhibition_input_check": {
         "matched_fields": [
           "course",
@@ -341414,46 +341401,34 @@
           "exhibition_st"
         ],
         "no_result_or_payout_used": true,
-        "original_metrics_matched": [
-          "lap_time",
-          "straight_time",
-          "turn_time"
-        ],
+        "original_metrics_matched": [],
         "six_boats_matched": 6,
         "source": "openapi",
         "verified_before_freeze": true
       },
       "exhibition_origin": {
-        "captured_at_utc": "2026-12-04T05:44:03.078308+00:00",
+        "captured_at_utc": "2026-12-04T05:49:15.281642+00:00",
         "captured_before_cutoff": true,
-        "forecast_run_utc": "2026-12-04T05:44:03.078308+00:00",
-        "metrics": [
-          "lap_time",
-          "straight_time",
-          "turn_time"
-        ],
-        "original_exhibition_captured_at_utc": "2026-12-04T05:44:02.503811+00:00",
-        "original_exhibition_measurement_sha256": "75c58fcbb05c7cf1cc53c58adf14165af310721133690bf12a82d943dc9c4c6b",
-        "original_exhibition_six_boat_program_names_matched": true,
-        "original_exhibition_source": "BOATCAST_direct",
-        "refresh_received_at_utc": "2026-12-04T05:43:54.558178+00:00",
+        "forecast_run_utc": "2026-12-04T05:49:15.281642+00:00",
+        "metrics": [],
+        "refresh_received_at_utc": null,
         "response_sha256": null,
         "source": "BoatraceOpenAPI",
         "source_observation_time": "not_provided",
-        "source_url": "https://raw.githubusercontent.com/boatraceopenapi/api/gh-pages/docs/v1/2026/20261204.json"
+        "source_url": null
       },
       "experimental_race_flow": {
         "calibrated": false,
-        "control_bets_sha256": "d2291790c9071503cd9c9a6520ed458484993cf14a22606158a32ad76dce7121",
+        "control_bets_sha256": "5ca0c37f3039dea21b319f5f8c9022e6b4e7306bf8daaf316ef8d01e7f3e187f",
         "experimental": true,
-        "experimental_bets_sha256": "d2291790c9071503cd9c9a6520ed458484993cf14a22606158a32ad76dce7121",
+        "experimental_bets_sha256": "5ca0c37f3039dea21b319f5f8c9022e6b4e7306bf8daaf316ef8d01e7f3e187f",
         "first_head_after": {},
         "first_head_before": {},
         "first_head_shift_max": 0.0,
         "first_ticket_head_changed": false,
         "formal_bets_changed": false,
         "formal_component": false,
-        "frozen_at_utc": "2026-12-04T05:44:03.078732+00:00",
+        "frozen_at_utc": "2026-12-04T05:49:15.281819+00:00",
         "independent_signals_by_course": {
           "2": {
             "exhibition_st_confirmed": true,
@@ -341489,28 +341464,38 @@
         "same_time_control_bets": [
           {
             "combination": "1-2-3",
-            "relative_score": 0.1242781162324054,
-            "virtual_yen": 15000
-          },
-          {
-            "combination": "1-2-4",
-            "relative_score": 0.10224715526370591,
+            "relative_score": 0.11723234191008937,
             "virtual_yen": 12000
           },
           {
-            "combination": "1-3-2",
-            "relative_score": 0.07453509802556561,
-            "virtual_yen": 9000
+            "combination": "1-2-4",
+            "relative_score": 0.09996137584735974,
+            "virtual_yen": 10000
           },
           {
-            "combination": "1-2-5",
-            "relative_score": 0.05407501150531253,
-            "virtual_yen": 7000
+            "combination": "1-3-2",
+            "relative_score": 0.07353626368515949,
+            "virtual_yen": 8000
           },
           {
             "combination": "1-4-2",
-            "relative_score": 0.05170369746819746,
-            "virtual_yen": 7000
+            "relative_score": 0.05164840791960001,
+            "virtual_yen": 6000
+          },
+          {
+            "combination": "1-2-5",
+            "relative_score": 0.049357020538016376,
+            "virtual_yen": 5000
+          },
+          {
+            "combination": "1-3-4",
+            "relative_score": 0.04539574411542667,
+            "virtual_yen": 5000
+          },
+          {
+            "combination": "1-4-3",
+            "relative_score": 0.03601601933185782,
+            "virtual_yen": 4000
           }
         ],
         "same_virtual_stake_yen": 50000,
@@ -341523,31 +341508,41 @@
         "alternative_bets": [
           {
             "combination": "1-2-3",
-            "relative_score": 0.1242781162324054,
-            "virtual_yen": 13000
+            "relative_score": 0.11341104004185236,
+            "virtual_yen": 9000
           },
           {
             "combination": "1-2-4",
-            "relative_score": 0.10224715526370591,
-            "virtual_yen": 11000
-          },
-          {
-            "combination": "1-3-2",
-            "relative_score": 0.07453509802556561,
+            "relative_score": 0.09670303786610525,
             "virtual_yen": 8000
           },
           {
+            "combination": "1-3-2",
+            "relative_score": 0.07113927786004663,
+            "virtual_yen": 6000
+          },
+          {
+            "combination": "1-4-2",
+            "relative_score": 0.04996487797846822,
+            "virtual_yen": 5000
+          },
+          {
+            "combination": "1-2-5",
+            "relative_score": 0.04774818059061359,
+            "virtual_yen": 4000
+          },
+          {
             "combination": "2-1-3",
-            "relative_score": 0.03479504601517657,
+            "relative_score": 0.033901829694697495,
             "virtual_yen": 10000
           },
           {
             "combination": "2-1-4",
-            "relative_score": 0.02881912805309014,
+            "relative_score": 0.02910145958192967,
             "virtual_yen": 8000
           }
         ],
-        "alternative_bets_sha256": "8b88ebe3110716804ac6906439093a2f4c74b0aa7099f97ae4232b162838193d",
+        "alternative_bets_sha256": "9ebf65040956f6c2b3642c1012cdbb0e33e29020b90087bf4dccc7b516c2fe5d",
         "base_research_version": "expert-scenario-portfolio-shadow-v0.1",
         "bets_modified": true,
         "calibrated": false,
@@ -341555,44 +341550,54 @@
         "control_bets": [
           {
             "combination": "1-2-3",
-            "relative_score": 0.1242781162324054,
-            "virtual_yen": 15000
-          },
-          {
-            "combination": "1-2-4",
-            "relative_score": 0.10224715526370591,
+            "relative_score": 0.11341104004185236,
             "virtual_yen": 12000
           },
           {
-            "combination": "1-3-2",
-            "relative_score": 0.07453509802556561,
-            "virtual_yen": 9000
+            "combination": "1-2-4",
+            "relative_score": 0.09670303786610525,
+            "virtual_yen": 10000
           },
           {
-            "combination": "1-2-5",
-            "relative_score": 0.05407501150531253,
-            "virtual_yen": 7000
+            "combination": "1-3-2",
+            "relative_score": 0.07113927786004663,
+            "virtual_yen": 8000
           },
           {
             "combination": "1-4-2",
-            "relative_score": 0.05170369746819746,
-            "virtual_yen": 7000
+            "relative_score": 0.04996487797846822,
+            "virtual_yen": 6000
+          },
+          {
+            "combination": "1-2-5",
+            "relative_score": 0.04774818059061359,
+            "virtual_yen": 5000
+          },
+          {
+            "combination": "1-3-4",
+            "relative_score": 0.04391602581438538,
+            "virtual_yen": 5000
+          },
+          {
+            "combination": "1-4-3",
+            "relative_score": 0.03484204225593417,
+            "virtual_yen": 4000
           }
         ],
-        "control_bets_sha256": "d2291790c9071503cd9c9a6520ed458484993cf14a22606158a32ad76dce7121",
+        "control_bets_sha256": "3aec571a3a2bf05a3e4f386f550e5b2fda49936ca10e306cff30e5f33821abce",
         "counter_head_actual_course": 2,
         "counter_head_lane": 2,
-        "counter_relative_head_mass": 0.16619,
+        "counter_relative_head_mass": 0.16775,
         "counter_ticket_count": 2,
         "counter_virtual_stake_yen": 18000,
         "first_head_changed": false,
         "formal_component": true,
-        "frozen_at_utc": "2026-12-04T05:44:03.078732+00:00",
+        "frozen_at_utc": "2026-12-04T05:49:15.281819+00:00",
         "head_set_changed": true,
         "main_head_actual_course": 1,
         "main_head_lane": 1,
-        "main_relative_head_mass": 0.666618,
-        "main_ticket_count": 3,
+        "main_relative_head_mass": 0.631959,
+        "main_ticket_count": 5,
         "main_virtual_stake_yen": 32000,
         "model_reference": "published_main_vs_counter_ticket_structure_not_picks",
         "model_role": "experimental_formal",
@@ -341607,13 +341612,13 @@
         "same_input_same_time": true,
         "same_point_count": true,
         "same_virtual_stake_yen": 50000,
-        "source_ranked_sha256": "d411dd080f86f2d6e8aa0a5b058600fee7a8da8ff425c184e558a4d6681b47c1",
+        "source_ranked_sha256": "882538f10ce3348842ce4675227284caa4adfd10473ddaa0c4d5cf51799eef83",
         "source_references": [
           "https://www.boatboy.jp/forecast-data/special-forecast/latest/?prediction_id=87",
           "https://www.nikkansports.com/copy/compi-boat.html",
           "https://ai.boatrace-biwako.jp/faq"
         ],
-        "source_snapshot_frozen_at_utc": "2026-12-04T05:44:03.078732+00:00",
+        "source_snapshot_frozen_at_utc": "2026-12-04T05:49:15.281819+00:00",
         "status": "PRE_CUTOFF_COUNTER_PATH_FROZEN",
         "ticket_or_allocation_changed": true,
         "version": "expert-scenario-portfolio-formal-experiment-v0.1",
@@ -341628,37 +341633,45 @@
         "control_bets": [
           {
             "combination": "1-2-4",
-            "virtual_yen": 11000
+            "virtual_yen": 9000
           },
           {
             "combination": "1-2-3",
-            "virtual_yen": 11000
-          },
-          {
-            "combination": "1-2-6",
-            "virtual_yen": 10000
+            "virtual_yen": 8000
           },
           {
             "combination": "1-4-2",
-            "virtual_yen": 9000
+            "virtual_yen": 7000
+          },
+          {
+            "combination": "1-3-2",
+            "virtual_yen": 7000
+          },
+          {
+            "combination": "1-2-6",
+            "virtual_yen": 7000
           },
           {
             "combination": "1-2-5",
-            "virtual_yen": 9000
+            "virtual_yen": 7000
+          },
+          {
+            "combination": "1-4-3",
+            "virtual_yen": 5000
           }
         ],
         "control_generated_pre_cutoff": true,
         "control_model": "four-factor-v2.6-evidence-conditional-pairs-untrained",
-        "control_ranked_sha256": "1362d7eac4ef8182a08881c7f6dac28a8f6272ad670ca53b093480371e6b5672",
-        "detailed_v26_status": "NO_INDEPENDENT_ATTACKER_EVIDENCE",
-        "evidence_mode": "detailed_turn_plus_normal",
-        "frozen_at_utc": "2026-12-04T05:44:03.078732+00:00",
+        "control_ranked_sha256": "f82a49e99bb44af49857e77e9e455cd4cf2ed80f45a8616fdfe27152008cec6d",
+        "detailed_v26_status": "NO_COMPLETE_PRE_CUTOFF_SIX_BOAT_EVIDENCE",
+        "evidence_mode": "normal_st_time_only",
+        "frozen_at_utc": "2026-12-04T05:49:15.281819+00:00",
         "generated_pre_cutoff": true,
         "head_adjustments": [],
         "head_marginals_preserved": true,
         "implementation_sha256": "eaabef7131b9ef774d434da08a132025d1d58821409dbfeaec57414972972387",
-        "main_ranked_sha256": "1362d7eac4ef8182a08881c7f6dac28a8f6272ad670ca53b093480371e6b5672",
-        "matched_point_control_count": 5,
+        "main_ranked_sha256": "f82a49e99bb44af49857e77e9e455cd4cf2ed80f45a8616fdfe27152008cec6d",
+        "matched_point_control_count": 7,
         "max_head_multiplier": 1.08,
         "max_normal_pair_multiplier": 1.15,
         "model_role": "formal_primary",
@@ -341673,7 +341686,7 @@
         "status": "NO_SUPPORTED_NORMAL_OR_DETAILED_CHANGE",
         "version": "conditional-exhibition-v2.7-forward-untrained"
       },
-      "formal_snapshot_sha256": "fb2c1700c9b38d3a60df5f478dc632f142f4cb3ce59c1be6f4aef8380da57c64",
+      "formal_snapshot_sha256": "023f31aca3c73d0e18fd075bec4c68d961847a619c803abe9e5d757834d5ff58",
       "four_factor": {
         "calibrated": false,
         "chaser_policy": {
@@ -341691,32 +341704,32 @@
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.30856588383787315,
-                  "weight": 1.365038402702043
+                  "relative_share": 0.30313631945312897,
+                  "weight": 1.3494138508737041
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.19475542516547717,
-                  "weight": 0.8615619820923643
+                  "relative_share": 0.19665105273310926,
+                  "weight": 0.8753937991517491
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.19477830349731778,
-                  "weight": 0.861663191601218
+                  "relative_share": 0.19775412048639157,
+                  "weight": 0.8803041144429573
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.14985467138697883,
-                  "weight": 0.6629293514995319
+                  "relative_share": 0.14923019379283856,
+                  "weight": 0.6642994506099089
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.15204571611235307,
-                  "weight": 0.6726221281440978
+                  "relative_share": 0.15322831353453165,
+                  "weight": 0.6820971139404701
                 }
               ],
               "head_course": 1
@@ -341726,32 +341739,32 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.2791698633671141,
-                  "weight": 1.1495218790153459
+                  "relative_share": 0.2726427988606236,
+                  "weight": 1.1273455936201051
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.20286219518303883,
-                  "weight": 0.8353141308857147
+                  "relative_share": 0.20507314605619253,
+                  "weight": 0.8479531039968731
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.2027641375696257,
-                  "weight": 0.8349103646243321
+                  "relative_share": 0.20608035056707733,
+                  "weight": 0.8521177750315213
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.15652299549816137,
-                  "weight": 0.6445058421565719
+                  "relative_share": 0.15609321150908873,
+                  "weight": 0.645426891611172
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.15868080838206006,
-                  "weight": 0.653390945623492
+                  "relative_share": 0.1601104930070178,
+                  "weight": 0.6620378735037731
                 }
               ],
               "head_course": 2
@@ -341761,32 +341774,32 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.2550864100670346,
-                  "weight": 1.3317340471298493
+                  "relative_share": 0.24976328602835599,
+                  "weight": 1.2859893544360257
                 },
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.29792204083320617,
-                  "weight": 1.555366767926706
+                  "relative_share": 0.29391179599793116,
+                  "weight": 1.5133026427014624
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.1769764206429663,
-                  "weight": 0.9239438700300652
+                  "relative_share": 0.18222521781590836,
+                  "weight": 0.9382471457171622
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.13392588157660273,
-                  "weight": 0.6991891737414481
+                  "relative_share": 0.13512831160055533,
+                  "weight": 0.6957530586841314
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.13608924688019017,
-                  "weight": 0.7104834925191896
+                  "relative_share": 0.13897138855724914,
+                  "weight": 0.7155404186807707
                 }
               ],
               "head_course": 3
@@ -341796,32 +341809,32 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.2544221972130986,
-                  "weight": 1.3054626934764983
+                  "relative_share": 0.24943814131966294,
+                  "weight": 1.257700305582078
                 },
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.29712966431254106,
-                  "weight": 1.5245984671704091
+                  "relative_share": 0.29286497833985026,
+                  "weight": 1.476664197398278
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.17623250241308155,
-                  "weight": 0.9042644855613263
+                  "relative_share": 0.18066878590624394,
+                  "weight": 0.9109560632598971
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.13503452220641207,
-                  "weight": 0.6928740220109185
+                  "relative_share": 0.13659599517122067,
+                  "weight": 0.6887351868452595
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.1371811138548668,
-                  "weight": 0.7038883727471428
+                  "relative_share": 0.14043209926302216,
+                  "weight": 0.7080773342128523
                 }
               ],
               "head_course": 4
@@ -341831,32 +341844,32 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.24755677599355888,
-                  "weight": 1.449636249314193
+                  "relative_share": 0.24190774620121114,
+                  "weight": 1.4155195463773544
                 },
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.2768579164146157,
-                  "weight": 1.6212170720573138
+                  "relative_share": 0.27342676998531285,
+                  "weight": 1.599952641016741
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.17217959072032432,
-                  "weight": 1.0082445737892385
+                  "relative_share": 0.17512128827006565,
+                  "weight": 1.024719590115466
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.17432556019268677,
-                  "weight": 1.0208108835764496
+                  "relative_share": 0.17853370416719871,
+                  "weight": 1.0446872905244597
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.12908015667881437,
-                  "weight": 0.7558640777969795
+                  "relative_share": 0.1310104913762115,
+                  "weight": 0.7666059241000063
                 }
               ],
               "head_course": 5
@@ -341866,32 +341879,32 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.24856649597326336,
-                  "weight": 1.424337296038385
+                  "relative_share": 0.24243664774159915,
+                  "weight": 1.3758149201881882
                 },
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.28216476883484004,
-                  "weight": 1.6168623301619116
+                  "relative_share": 0.2798762563888641,
+                  "weight": 1.5882826830563486
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.1706470067645802,
-                  "weight": 0.9778425496984532
+                  "relative_share": 0.17392466034253132,
+                  "weight": 0.9870130812193151
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.1727333636775232,
-                  "weight": 0.9897978051817662
+                  "relative_share": 0.17725658083668092,
+                  "weight": 1.005921550592385
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.12588836474979334,
-                  "weight": 0.7213662981743988
+                  "relative_share": 0.1265058546903246,
+                  "weight": 0.7179139127497631
                 }
               ],
               "head_course": 6
@@ -341903,26 +341916,26 @@
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.2696143548765601,
-                  "weight": 0.8424160422182654
+                  "relative_share": 0.27007667210165925,
+                  "weight": 0.8537415662773885
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.2758509009498898,
-                  "weight": 0.8619022689906183
+                  "relative_share": 0.2776059678119721,
+                  "weight": 0.8775424842266016
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.22417859728943365,
-                  "weight": 0.7004510081262946
+                  "relative_share": 0.22194649918140227,
+                  "weight": 0.7015968849378805
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.23035614688411643,
-                  "weight": 0.7197528990903063
+                  "relative_share": 0.23037086090496645,
+                  "weight": 0.7282272033463351
                 }
               ],
               "head_course": 1,
@@ -341933,26 +341946,26 @@
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.3612604423309538,
-                  "weight": 1.4087189930865927
+                  "relative_share": 0.35540443360262364,
+                  "weight": 1.3808060340387864
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.24399361255915544,
-                  "weight": 0.9514422171055481
+                  "relative_share": 0.2481140142431803,
+                  "weight": 0.963964699381397
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.19446376375437446,
-                  "weight": 0.758302779292199
+                  "relative_share": 0.19429159925770023,
+                  "weight": 0.7548555596187076
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.20028218135551623,
-                  "weight": 0.7809914393944551
+                  "relative_share": 0.2021899528964959,
+                  "weight": 0.7855419926855931
                 }
               ],
               "head_course": 1,
@@ -341963,26 +341976,26 @@
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.36350511385172796,
-                  "weight": 1.3910454901987095
+                  "relative_share": 0.3581090349558454,
+                  "weight": 1.361568053055381
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.23784398055341285,
-                  "weight": 0.9101709547191883
+                  "relative_share": 0.24080356602841504,
+                  "weight": 0.9155603756451668
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.1964123198638105,
-                  "weight": 0.7516220855078933
+                  "relative_share": 0.19658294540452495,
+                  "weight": 0.747428945129334
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.20223858573104866,
-                  "weight": 0.7739177852119316
+                  "relative_share": 0.20450445361121455,
+                  "weight": 0.7775473488930772
                 }
               ],
               "head_course": 1,
@@ -341993,26 +342006,26 @@
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.3368669292180599,
-                  "weight": 1.4683606004824932
+                  "relative_share": 0.33080698849716544,
+                  "weight": 1.4522629677006613
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.23220989334819286,
-                  "weight": 1.0121737364548886
+                  "relative_share": 0.23393611970106262,
+                  "weight": 1.0269939126523424
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.24059363667081257,
-                  "weight": 1.0487174197664797
+                  "relative_share": 0.24387251666830845,
+                  "weight": 1.0706153047319353
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.19032954076293462,
-                  "weight": 0.8296225438719526
+                  "relative_share": 0.19138437513346349,
+                  "weight": 0.8401891443271063
                 }
               ],
               "head_course": 1,
@@ -342023,26 +342036,26 @@
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.3448844043832357,
-                  "weight": 1.4644164454802489
+                  "relative_share": 0.33987097733883015,
+                  "weight": 1.4416702493001141
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.2313540164905093,
-                  "weight": 0.9823541516250683
+                  "relative_share": 0.23340617057212223,
+                  "weight": 0.9900660972926563
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.23964847005376974,
-                  "weight": 1.0175732976633844
+                  "relative_share": 0.24323854161417285,
+                  "weight": 1.031773208980727
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.18411310907248535,
-                  "weight": 0.7817641543879335
+                  "relative_share": 0.1834843104748748,
+                  "weight": 0.7783067377396525
                 }
               ],
               "head_course": 1,
@@ -342053,26 +342066,26 @@
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.2698521888138562,
-                  "weight": 0.8682093265562693
+                  "relative_share": 0.27032642062986634,
+                  "weight": 0.8806669474058655
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.2762578085425006,
-                  "weight": 0.8888184563736975
+                  "relative_share": 0.27805291765356344,
+                  "weight": 0.9058382589341477
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.2237686828607716,
-                  "weight": 0.7199424926100811
+                  "relative_share": 0.22149043555857997,
+                  "weight": 0.7215695206871672
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.23012131978287162,
-                  "weight": 0.7403811581189146
+                  "relative_share": 0.23013022615799023,
+                  "weight": 0.7497161516960043
                 }
               ],
               "head_course": 2,
@@ -342083,26 +342096,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.3402741347390321,
-                  "weight": 1.28467478718136
+                  "relative_share": 0.331599190229097,
+                  "weight": 1.2424349021718473
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.25201022111604043,
-                  "weight": 0.9514422171055481
+                  "relative_share": 0.25727699146694916,
+                  "weight": 0.963964699381397
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.20085302885097375,
-                  "weight": 0.758302779292199
+                  "relative_share": 0.20146688721633624,
+                  "weight": 0.7548555596187076
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.20686261529395367,
-                  "weight": 0.7809914393944551
+                  "relative_share": 0.20965693108761763,
+                  "weight": 0.7855419926855931
                 }
               ],
               "head_course": 2,
@@ -342113,26 +342126,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.34082315652356526,
-                  "weight": 1.2593686506440824
+                  "relative_share": 0.3327090577089311,
+                  "weight": 1.216843514886206
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.24631972346207803,
-                  "weight": 0.9101709547191883
+                  "relative_share": 0.2503322950979648,
+                  "weight": 0.9155603756451668
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.2034116154666955,
-                  "weight": 0.7516220855078933
+                  "relative_share": 0.20436184028282078,
+                  "weight": 0.747428945129334
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.20944550454766117,
-                  "weight": 0.7739177852119316
+                  "relative_share": 0.21259680691028332,
+                  "weight": 0.7775473488930772
                 }
               ],
               "head_course": 2,
@@ -342143,26 +342156,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.3200040497240125,
-                  "weight": 1.3602670566452428
+                  "relative_share": 0.3115726007941691,
+                  "weight": 1.3296064003600048
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.23811478276086973,
-                  "weight": 1.0121737364548886
+                  "relative_share": 0.24066006622578778,
+                  "weight": 1.0269939126523424
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.2467117171601939,
-                  "weight": 1.0487174197664797
+                  "relative_share": 0.2508820616800974,
+                  "weight": 1.0706153047319353
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.19516945035492378,
-                  "weight": 0.8296225438719526
+                  "relative_share": 0.1968852712999459,
+                  "weight": 0.8401891443271063
                 }
               ],
               "head_course": 2,
@@ -342173,26 +342186,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.32490871076111305,
-                  "weight": 1.3387757286936222
+                  "relative_share": 0.3177512194953964,
+                  "weight": 1.304142778521754
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.23840843098252118,
-                  "weight": 0.9823541516250683
+                  "relative_share": 0.24122719918165894,
+                  "weight": 0.9900660972926563
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.24695579787016467,
-                  "weight": 1.0175732976633844
+                  "relative_share": 0.2513890356145815,
+                  "weight": 1.031773208980727
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.18972706038620107,
-                  "weight": 0.7817641543879335
+                  "relative_share": 0.18963254570836316,
+                  "weight": 0.7783067377396525
                 }
               ],
               "head_course": 2,
@@ -342203,26 +342216,26 @@
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.3506201346321051,
-                  "weight": 1.2683739761405524
+                  "relative_share": 0.3458092836917154,
+                  "weight": 1.2565625030176946
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.24569855003293772,
-                  "weight": 0.8888184563736975
+                  "relative_share": 0.24928905542723898,
+                  "weight": 0.9058382589341477
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.1990156991823584,
-                  "weight": 0.7199424926100811
+                  "relative_share": 0.19857781724614293,
+                  "weight": 0.7215695206871672
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.20466561615259873,
-                  "weight": 0.7403811581189146
+                  "relative_share": 0.2063238436349026,
+                  "weight": 0.7497161516960043
                 }
               ],
               "head_course": 3,
@@ -342233,26 +342246,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.3242394148752317,
-                  "weight": 1.0949865788931175
+                  "relative_share": 0.31816152522336233,
+                  "weight": 1.0766703480614395
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.255220194259962,
-                  "weight": 0.8619022689906183
+                  "relative_share": 0.25931823583006447,
+                  "weight": 0.8775424842266016
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.20741242806210206,
-                  "weight": 0.7004510081262946
+                  "relative_share": 0.20732542268458382,
+                  "weight": 0.7015968849378805
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.21312796280270416,
-                  "weight": 0.7197528990903063
+                  "relative_share": 0.21519481626198936,
+                  "weight": 0.7282272033463351
                 }
               ],
               "head_course": 3,
@@ -342263,26 +342276,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.29711844154091466,
-                  "weight": 1.2328838146741679
+                  "relative_share": 0.2922683602489137,
+                  "weight": 1.1920416379899492
                 },
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.335234564069274,
-                  "weight": 1.3910454901987095
+                  "relative_share": 0.33383335745286896,
+                  "weight": 1.361568053055381
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.18113692467676493,
-                  "weight": 0.7516220855078933
+                  "relative_share": 0.18325688066054585,
+                  "weight": 0.747428945129334
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.18651006971304623,
-                  "weight": 0.7739177852119316
+                  "relative_share": 0.19064140163767146,
+                  "weight": 0.7775473488930772
                 }
               ],
               "head_course": 3,
@@ -342293,26 +342306,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.2847592918961461,
-                  "weight": 1.3324242762327925
+                  "relative_share": 0.27953707716157505,
+                  "weight": 1.3048583156432165
                 },
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.3138109476838606,
-                  "weight": 1.4683606004824932
+                  "relative_share": 0.31111526852700727,
+                  "weight": 1.4522629677006613
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.2241268304538765,
-                  "weight": 1.0487174197664797
+                  "relative_share": 0.22935568518156613,
+                  "weight": 1.0706153047319353
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.17730292996611677,
-                  "weight": 0.8296225438719526
+                  "relative_share": 0.17999196912985163,
+                  "weight": 0.8401891443271063
                 }
               ],
               "head_course": 3,
@@ -342323,26 +342336,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.2865452657605014,
-                  "weight": 1.3108234945584012
+                  "relative_share": 0.2823375519072449,
+                  "weight": 1.2792799626039095
                 },
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.32012059693479294,
-                  "weight": 1.4644164454802489
+                  "relative_share": 0.3181771471010905,
+                  "weight": 1.4416702493001141
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.22244094053866034,
-                  "weight": 1.0175732976633844
+                  "relative_share": 0.22771272157984665,
+                  "weight": 1.031773208980727
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.17089319676604534,
-                  "weight": 0.7817641543879335
+                  "relative_share": 0.171772579411818,
+                  "weight": 0.7783067377396525
                 }
               ],
               "head_course": 3,
@@ -342353,26 +342366,26 @@
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.3526290761935083,
-                  "weight": 1.2683739761405524
+                  "relative_share": 0.34822148730260283,
+                  "weight": 1.2565625030176946
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.24137664326550257,
-                  "weight": 0.8682093265562693
+                  "relative_share": 0.24405244745680205,
+                  "weight": 0.8806669474058655
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.20015599567411196,
-                  "weight": 0.7199424926100811
+                  "relative_share": 0.19996300309971396,
+                  "weight": 0.7215695206871672
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.20583828486687714,
-                  "weight": 0.7403811581189146
+                  "relative_share": 0.2077630621408811,
+                  "weight": 0.7497161516960043
                 }
               ],
               "head_course": 4,
@@ -342383,26 +342396,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.326332250586294,
-                  "weight": 1.096038605029152
+                  "relative_share": 0.3209583108038975,
+                  "weight": 1.079358435217111
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.25081919717579026,
-                  "weight": 0.8424160422182654
+                  "relative_share": 0.25386881876764744,
+                  "weight": 0.8537415662773885
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.2085508237195829,
-                  "weight": 0.7004510081262946
+                  "relative_share": 0.20862703593884763,
+                  "weight": 0.7015968849378805
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.2142977285183328,
-                  "weight": 0.7197528990903063
+                  "relative_share": 0.21654583448960732,
+                  "weight": 0.7282272033463351
                 }
               ],
               "head_course": 4,
@@ -342413,26 +342426,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.29923988473826474,
-                  "weight": 1.2588660719773104
+                  "relative_share": 0.2946259171333185,
+                  "weight": 1.2201501397126604
                 },
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.33486080728008866,
-                  "weight": 1.4087189930865927
+                  "relative_share": 0.33341900387578705,
+                  "weight": 1.3808060340387864
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.18025303987713898,
-                  "weight": 0.758302779292199
+                  "relative_share": 0.1822726599926631,
+                  "weight": 0.7548555596187076
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.18564626810450768,
-                  "weight": 0.7809914393944551
+                  "relative_share": 0.1896824189982314,
+                  "weight": 0.7855419926855931
                 }
               ],
               "head_course": 4,
@@ -342443,26 +342456,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.2873565947883756,
-                  "weight": 1.334742456786248
+                  "relative_share": 0.28257526017598167,
+                  "weight": 1.3074449095443743
                 },
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.31612323405970416,
-                  "weight": 1.4683606004824932
+                  "relative_share": 0.31387447604577606,
+                  "weight": 1.4522629677006613
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.21791080126589724,
-                  "weight": 1.0121737364548886
+                  "relative_share": 0.2219619885689995,
+                  "weight": 1.0269939126523424
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.178609369886023,
-                  "weight": 0.8296225438719526
+                  "relative_share": 0.18158827520924284,
+                  "weight": 0.8401891443271063
                 }
               ],
               "head_course": 4,
@@ -342473,26 +342486,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.28913256417244704,
-                  "weight": 1.3131485339912887
+                  "relative_share": 0.28537376694724365,
+                  "weight": 1.281875817972197
                 },
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.32243913840504934,
-                  "weight": 1.4644164454802489
+                  "relative_share": 0.3209475239102051,
+                  "weight": 1.4416702493001141
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.2162973703526893,
-                  "weight": 0.9823541516250683
+                  "relative_share": 0.22041050135270562,
+                  "weight": 0.9900660972926563
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.1721309270698142,
-                  "weight": 0.7817641543879335
+                  "relative_share": 0.17326820778984572,
+                  "weight": 0.7783067377396525
                 }
               ],
               "head_course": 4,
@@ -342503,26 +342516,26 @@
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.33681547875499807,
-                  "weight": 1.2683739761405524
+                  "relative_share": 0.3313034828904266,
+                  "weight": 1.2565625030176946
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.23055214430794946,
-                  "weight": 0.8682093265562693
+                  "relative_share": 0.23219539516844453,
+                  "weight": 0.8806669474058655
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.23602487873545855,
-                  "weight": 0.8888184563736975
+                  "relative_share": 0.2388320273759253,
+                  "weight": 0.9058382589341477
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.19660749820159387,
-                  "weight": 0.7403811581189146
+                  "relative_share": 0.19766909456520362,
+                  "weight": 0.7497161516960043
                 }
               ],
               "head_course": 5,
@@ -342533,26 +342546,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.30913156000431424,
-                  "weight": 1.0846593525187143
+                  "relative_share": 0.3023665321233374,
+                  "weight": 1.0659951432784778
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.24009140261306094,
-                  "weight": 0.8424160422182654
+                  "relative_share": 0.242161400408373,
+                  "weight": 0.8537415662773885
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.24564504271835969,
-                  "weight": 0.8619022689906183
+                  "relative_share": 0.24891246401971598,
+                  "weight": 0.8775424842266016
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.20513199466426513,
-                  "weight": 0.7197528990903063
+                  "relative_share": 0.20655960344857363,
+                  "weight": 0.7282272033463351
                 }
               ],
               "head_course": 5,
@@ -342563,26 +342576,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.28409447998085047,
-                  "weight": 1.2465110319318455
+                  "relative_share": 0.2783194932316588,
+                  "weight": 1.2072198755758203
                 },
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.32106357627644705,
-                  "weight": 1.4087189930865927
+                  "relative_share": 0.31833905605769247,
+                  "weight": 1.3808060340387864
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.21684483729078385,
-                  "weight": 0.9514422171055481
+                  "relative_share": 0.22223802975168008,
+                  "weight": 0.963964699381397
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.1779971064519186,
-                  "weight": 0.7809914393944551
+                  "relative_share": 0.18110342095896875,
+                  "weight": 0.7855419926855931
                 }
               ],
               "head_course": 5,
@@ -342593,26 +342606,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.2845267066247473,
-                  "weight": 1.2229077214052892
+                  "relative_share": 0.27894928854104994,
+                  "weight": 1.1817471661032135
                 },
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.32364632683537997,
-                  "weight": 1.3910454901987095
+                  "relative_share": 0.3213956847913852,
+                  "weight": 1.361568053055381
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.21176409280837877,
-                  "weight": 0.9101709547191883
+                  "relative_share": 0.21611637643672554,
+                  "weight": 0.9155603756451668
                 },
                 {
                   "course": 6,
                   "lane": 6,
-                  "relative_share": 0.18006287373149388,
-                  "weight": 0.7739177852119316
+                  "relative_share": 0.18353865023083946,
+                  "weight": 0.7775473488930772
                 }
               ],
               "head_course": 5,
@@ -342623,26 +342636,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.2729879205991016,
-                  "weight": 1.300836757557638
+                  "relative_share": 0.2681314713883591,
+                  "weight": 1.2689108453198108
                 },
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.3073160394801249,
-                  "weight": 1.4644164454802489
+                  "relative_share": 0.30463697794641814,
+                  "weight": 1.4416702493001141
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.20615255187554904,
-                  "weight": 0.9823541516250683
+                  "relative_share": 0.20920924461946955,
+                  "weight": 0.9900660972926563
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.21354348804522444,
-                  "weight": 1.0175732976633844
+                  "relative_share": 0.21802230604575323,
+                  "weight": 1.031773208980727
                 }
               ],
               "head_course": 5,
@@ -342653,26 +342666,26 @@
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.33865350977321007,
-                  "weight": 1.2683739761405524
+                  "relative_share": 0.3337805016083093,
+                  "weight": 1.2565625030176946
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.23181028717632265,
-                  "weight": 0.8682093265562693
+                  "relative_share": 0.23393142382416693,
+                  "weight": 0.8806669474058655
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.2373128867860062,
-                  "weight": 0.8888184563736975
+                  "relative_share": 0.2406176753778079,
+                  "weight": 0.9058382589341477
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.192223316264461,
-                  "weight": 0.7199424926100811
+                  "relative_share": 0.1916703991897158,
+                  "weight": 0.7215695206871672
                 }
               ],
               "head_course": 6,
@@ -342683,26 +342696,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.3114270726517471,
-                  "weight": 1.0876266547501365
+                  "relative_share": 0.30535217809227705,
+                  "weight": 1.0694419089030651
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.241214354978433,
-                  "weight": 0.8424160422182654
+                  "relative_share": 0.24376438273127554,
+                  "weight": 0.8537415662773885
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.24679397049653198,
-                  "weight": 0.8619022689906183
+                  "relative_share": 0.25056013486693135,
+                  "weight": 0.8775424842266016
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.20056460187328787,
-                  "weight": 0.7004510081262946
+                  "relative_share": 0.2003233043095161,
+                  "weight": 0.7015968849378805
                 }
               ],
               "head_course": 6,
@@ -342713,26 +342726,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.2860432972416912,
-                  "weight": 1.2493975032874611
+                  "relative_share": 0.2808612855564181,
+                  "weight": 1.210566206383366
                 },
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.3225191539195612,
-                  "weight": 1.4087189930865927
+                  "relative_share": 0.3203583214030165,
+                  "weight": 1.3808060340387864
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.21782792762088538,
-                  "weight": 0.9514422171055481
+                  "relative_share": 0.22364771399667366,
+                  "weight": 0.963964699381397
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.17360962121786233,
-                  "weight": 0.758302779292199
+                  "relative_share": 0.17513267904389174,
+                  "weight": 0.7548555596187076
                 }
               ],
               "head_course": 6,
@@ -342743,26 +342756,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.28648983750091594,
-                  "weight": 1.2257810196212064
+                  "relative_share": 0.28151564882880686,
+                  "weight": 1.1850783251238748
                 },
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.32511548968718895,
-                  "weight": 1.3910454901987095
+                  "relative_share": 0.3234408272891117,
+                  "weight": 1.361568053055381
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.21272537650822232,
-                  "weight": 0.9101709547191883
+                  "relative_share": 0.21749159336346277,
+                  "weight": 0.9155603756451668
                 },
                 {
                   "course": 5,
                   "lane": 5,
-                  "relative_share": 0.17566929630367284,
-                  "weight": 0.7516220855078933
+                  "relative_share": 0.17755193051861864,
+                  "weight": 0.747428945129334
                 }
               ],
               "head_course": 6,
@@ -342773,26 +342786,26 @@
                 {
                   "course": 1,
                   "lane": 1,
-                  "relative_share": 0.27300674150493054,
-                  "weight": 1.3253348786793566
+                  "relative_share": 0.2677266261844237,
+                  "weight": 1.2978695354531313
                 },
                 {
                   "course": 2,
                   "lane": 2,
-                  "relative_share": 0.3024687189183476,
-                  "weight": 1.4683606004824932
+                  "relative_share": 0.2995751530136116,
+                  "weight": 1.4522629677006613
                 },
                 {
                   "course": 3,
                   "lane": 3,
-                  "relative_share": 0.20849843920335936,
-                  "weight": 1.0121737364548886
+                  "relative_share": 0.2118499647580961,
+                  "weight": 1.0269939126523424
                 },
                 {
                   "course": 4,
                   "lane": 4,
-                  "relative_share": 0.21602610037336262,
-                  "weight": 1.0487174197664797
+                  "relative_share": 0.22084825604386846,
+                  "weight": 1.0706153047319353
                 }
               ],
               "head_course": 6,
@@ -342802,17 +342815,11 @@
           "version": "ability-first-v1.1"
         },
         "formal_exhibition_balance_v24": {
-          "applied": true,
+          "applied": false,
           "calibrated": false,
           "exhibition_time_not_a_solo_head_signal": true,
           "method": "redistribution_within_existing_10pct_exhibition_factor",
-          "metric_mix": {
-            "lap": 0.1,
-            "start": 0.25,
-            "straight": 0.15,
-            "time": 0.27,
-            "turn": 0.23
-          },
+          "metric_mix": null,
           "original_four_factor_weights_unchanged": true,
           "requested": true,
           "result_data_used": false
@@ -342835,7 +342842,7 @@
               "weather": true
             },
             "average_st_used": 0.13,
-            "combined_multiplier": 1.1293830698801144,
+            "combined_multiplier": 1.1151189837599567,
             "course": 1,
             "exhibition_f_ignored": false,
             "factors": {
@@ -342844,8 +342851,8 @@
                 "raw_multiplier": 1.3308706249961177
               },
               "exhibition": {
-                "applied_multiplier": 1.0116387368925395,
-                "raw_multiplier": 1.1226761757674837
+                "applied_multiplier": 0.9988617593989291,
+                "raw_multiplier": 0.988675719002869
               },
               "motor": {
                 "applied_multiplier": 0.940446985735924,
@@ -342873,7 +342880,7 @@
               "weather": true
             },
             "average_st_used": 0.17,
-            "combined_multiplier": 1.239497052412186,
+            "combined_multiplier": 1.2260624543540746,
             "course": 2,
             "exhibition_f_ignored": false,
             "factors": {
@@ -342882,8 +342889,8 @@
                 "raw_multiplier": 1.213893950437252
               },
               "exhibition": {
-                "applied_multiplier": 1.0252389367452528,
-                "raw_multiplier": 1.2830716688560921
+                "applied_multiplier": 1.0141266287313748,
+                "raw_multiplier": 1.1505933637388661
               },
               "motor": {
                 "applied_multiplier": 1.0762470115164107,
@@ -342911,7 +342918,7 @@
               "weather": true
             },
             "average_st_used": 0.18,
-            "combined_multiplier": 0.9627753855473197,
+            "combined_multiplier": 0.9700132424616706,
             "course": 3,
             "exhibition_f_ignored": false,
             "factors": {
@@ -342920,8 +342927,8 @@
                 "raw_multiplier": 1.002837351015804
               },
               "exhibition": {
-                "applied_multiplier": 0.9813803883276648,
-                "raw_multiplier": 0.8286549880933227
+                "applied_multiplier": 0.9887581120791168,
+                "raw_multiplier": 0.8931010420131908
               },
               "motor": {
                 "applied_multiplier": 0.9793756521384619,
@@ -342949,7 +342956,7 @@
               "weather": true
             },
             "average_st_used": 0.2,
-            "combined_multiplier": 0.9878608095094755,
+            "combined_multiplier": 0.9989017146684052,
             "course": 4,
             "exhibition_f_ignored": false,
             "factors": {
@@ -342958,8 +342965,8 @@
                 "raw_multiplier": 0.9751473739215464
               },
               "exhibition": {
-                "applied_multiplier": 0.9775034358211734,
-                "raw_multiplier": 0.7964947649491192
+                "applied_multiplier": 0.9884285809666605,
+                "raw_multiplier": 0.8901289947038917
               },
               "motor": {
                 "applied_multiplier": 1.025971532230905,
@@ -342987,7 +342994,7 @@
               "weather": true
             },
             "average_st_used": 0.19,
-            "combined_multiplier": 0.8501654464502844,
+            "combined_multiplier": 0.8489353684710497,
             "course": 5,
             "exhibition_f_ignored": false,
             "factors": {
@@ -342996,8 +343003,8 @@
                 "raw_multiplier": 0.8136974487394828
               },
               "exhibition": {
-                "applied_multiplier": 1.0080075850221675,
-                "raw_multiplier": 1.0830238007304414
+                "applied_multiplier": 1.006549130155042,
+                "raw_multiplier": 1.0674554986215927
               },
               "motor": {
                 "applied_multiplier": 0.954469108886577,
@@ -343025,7 +343032,7 @@
               "weather": true
             },
             "average_st_used": 0.18,
-            "combined_multiplier": 0.8834643794707295,
+            "combined_multiplier": 0.8891829939190752,
             "course": 6,
             "exhibition_f_ignored": false,
             "factors": {
@@ -343034,8 +343041,8 @@
                 "raw_multiplier": 0.7778927119689634
               },
               "exhibition": {
-                "applied_multiplier": 0.9970799660610836,
-                "raw_multiplier": 0.9711803849895343
+                "applied_multiplier": 1.0035340077095865,
+                "raw_multiplier": 1.0359074208991197
               },
               "motor": {
                 "applied_multiplier": 1.0301660470740577,
@@ -343067,7 +343074,7 @@
             2,
             3
           ],
-          "selected_relative_mass": 0.8874629708696057,
+          "selected_relative_mass": 0.8819634829825977,
           "target_relative_mass": 0.8,
           "tickets_per_selected_head": 2,
           "version": "head-coverage-v1"
@@ -343081,7 +343088,7 @@
           "weather": 0.05
         }
       },
-      "frozen_at_utc": "2026-12-04T05:44:03.078732+00:00",
+      "frozen_at_utc": "2026-12-04T05:49:15.281819+00:00",
       "grade_context": {
         "grade": "G3",
         "grade_number": 4,
@@ -343094,111 +343101,185 @@
         {
           "course": 1,
           "lane": 1,
-          "relative_share": 0.6666176618285213
+          "relative_share": 0.631959270610286
         },
         {
           "course": 2,
           "lane": 2,
-          "relative_share": 0.166190381461669
+          "relative_share": 0.16774995417347616
         },
         {
           "course": 3,
           "lane": 3,
-          "relative_share": 0.07085655898647658
+          "relative_share": 0.08708324088808278
         },
         {
           "course": 4,
           "lane": 4,
-          "relative_share": 0.05086953221031604
+          "relative_share": 0.06393123797250866
         },
         {
           "course": 5,
           "lane": 5,
-          "relative_share": 0.027777060537356076
+          "relative_share": 0.0294459062558166
         },
         {
           "course": 6,
           "lane": 6,
-          "relative_share": 0.01768880497566136
+          "relative_share": 0.019830390099829877
         }
       ],
-      "head_weight_concentration": 0.6666,
-      "head_weight_gap": 0.5004,
+      "head_weight_concentration": 0.632,
+      "head_weight_gap": 0.4642,
       "inside_survival_research": {
-        "actual_entry": {
-          "1": 1,
-          "2": 2,
-          "3": 3,
-          "4": 4,
-          "5": 5,
-          "6": 6
-        },
         "actual_purchase": false,
         "calibrated": false,
-        "formal_ticket_coverage": {
-          "inside_absent_from_top3": 0,
-          "inside_head": 5,
-          "inside_second_after_attack": 0,
-          "inside_third_after_attack": 0,
-          "original_ticket_count": 5
-        },
         "formal_tickets_changed": false,
-        "inside_actual_course": 1,
-        "inside_lane": 1,
         "model_role": "research_shadow",
         "no_extra_stake": true,
         "no_historical_overwrite": true,
         "odds_used": false,
         "result_data_used": false,
-        "scenario_relative_mass_unCALIBRATED": {
-          "inside_absent_from_top3": 0.1157769,
-          "inside_escapes_head": 0.6305361,
-          "inside_second_after_attack": 0.1742789,
-          "inside_third_after_attack": 0.0794082
-        },
-        "source_cutoff_iso_jst": "2026-12-04T14:59:00+09:00",
-        "source_frozen_at_utc": "2026-12-04T05:44:03.078732+00:00",
-        "source_metrics": [
-          "exhibition_time",
-          "original_exhibition.turn_time",
-          "nonimputed_average_start_timing",
-          "legal_exhibition_st"
-        ],
-        "status": "NO_QUALIFIED_ATTACK_PATH",
-        "threats": [],
+        "status": "MISSING_SIX_BOAT_TURN_AND_TIME",
         "thresholds_prospectively_validated": false,
-        "validation_policy": "Same-race, same-point, pre-cutoff frozen forward comparison; do not modify MAIN on this evidence alone.",
         "version": "inside-survival-forward-shadow-v0.1"
       },
-      "learned_formal": {
+      "learned_conditional_shadow": {
         "calibrated": false,
-        "composite_inference_sha256": "2d73dac4a6ca724260b9cd13b3dca6eb86603feb184ab527a879ea9a027eea65",
+        "classification_changed": false,
+        "conditional_evidence": [],
+        "conditional_status": "NO_COMPLETE_PRE_CUTOFF_SIX_BOAT_EVIDENCE",
         "control_bets": [
           {
-            "combination": "1-2-4",
-            "virtual_yen": 11000
-          },
-          {
             "combination": "1-2-3",
-            "virtual_yen": 11000
+            "relative_score": 0.11341104004185236,
+            "virtual_yen": 9000
           },
           {
-            "combination": "1-2-6",
-            "virtual_yen": 10000
+            "combination": "1-2-4",
+            "relative_score": 0.09670303786610525,
+            "virtual_yen": 8000
+          },
+          {
+            "combination": "1-3-2",
+            "relative_score": 0.07113927786004663,
+            "virtual_yen": 6000
           },
           {
             "combination": "1-4-2",
-            "virtual_yen": 9000
+            "relative_score": 0.04996487797846822,
+            "virtual_yen": 5000
           },
           {
             "combination": "1-2-5",
+            "relative_score": 0.04774818059061359,
+            "virtual_yen": 4000
+          },
+          {
+            "combination": "2-1-3",
+            "relative_score": 0.033901829694697495,
+            "virtual_yen": 10000
+          },
+          {
+            "combination": "2-1-4",
+            "relative_score": 0.02910145958192967,
+            "virtual_yen": 8000
+          }
+        ],
+        "formal_tickets_changed": false,
+        "frozen_at_utc": "2026-12-04T05:49:15.281819+00:00",
+        "head_marginal_max_error": 0,
+        "head_marginals_preserved": true,
+        "input_sha256": "fc6a1618ab4cf8388f3d62ee89dfd801dc34349833ec985f4323b2520069d055",
+        "model_role": "research_shadow",
+        "model_sha256": "a126c814b9612c3b2fe518c4590ed1d4cad1008c5684a846a7af27a91902aa58",
+        "not_an_actual_purchase": true,
+        "odds_used": false,
+        "official_results_used": false,
+        "prospective_validation_required": true,
+        "same_input_same_time": true,
+        "same_point_count": true,
+        "shadow_bets": [
+          {
+            "combination": "1-2-3",
+            "relative_score": 0.11723234191008937,
+            "virtual_yen": 12000
+          },
+          {
+            "combination": "1-2-4",
+            "relative_score": 0.09996137584735974,
+            "virtual_yen": 10000
+          },
+          {
+            "combination": "1-3-2",
+            "relative_score": 0.07353626368515949,
+            "virtual_yen": 8000
+          },
+          {
+            "combination": "1-4-2",
+            "relative_score": 0.05164840791960001,
+            "virtual_yen": 6000
+          },
+          {
+            "combination": "1-2-5",
+            "relative_score": 0.049357020538016376,
+            "virtual_yen": 5000
+          },
+          {
+            "combination": "1-3-4",
+            "relative_score": 0.04539574411542667,
+            "virtual_yen": 5000
+          },
+          {
+            "combination": "1-4-3",
+            "relative_score": 0.03601601933185782,
+            "virtual_yen": 4000
+          }
+        ],
+        "shadow_bets_sha256": "5ca0c37f3039dea21b319f5f8c9022e6b4e7306bf8daaf316ef8d01e7f3e187f",
+        "source_snapshot_sha256": "371f12d5ba4d96a3f83765984c075db877e7dba41fafdd4698d7efe1cccf55d9",
+        "status": "CHANGED_SHADOW_ONLY",
+        "ticket_changed_in_shadow": true,
+        "version": "learned-conditional-pair-shadow-v0.1",
+        "virtual_stake_yen_each": 50000
+      },
+      "learned_formal": {
+        "calibrated": false,
+        "composite_inference_sha256": "5a5c98a42e1535e6ada1cbb3b8efe6bca96888e3d885278cf37e7a483ae84413",
+        "control_bets": [
+          {
+            "combination": "1-2-4",
             "virtual_yen": 9000
+          },
+          {
+            "combination": "1-2-3",
+            "virtual_yen": 8000
+          },
+          {
+            "combination": "1-4-2",
+            "virtual_yen": 7000
+          },
+          {
+            "combination": "1-3-2",
+            "virtual_yen": 7000
+          },
+          {
+            "combination": "1-2-6",
+            "virtual_yen": 7000
+          },
+          {
+            "combination": "1-2-5",
+            "virtual_yen": 7000
+          },
+          {
+            "combination": "1-4-3",
+            "virtual_yen": 5000
           }
         ],
         "control_classification": "WATCH",
         "control_model_version": "four-factor-v2.7-normal-exhibition-conditional-untrained",
-        "inference_variant": "learned_plus_original_v1_venue_fit+expert_two_path_formal_experiment_v01",
-        "input_frozen_at_utc": "2026-12-04T05:44:03.078732+00:00",
+        "inference_variant": "learned+learned-wind-direction-forward-v01+expert_two_path_formal_experiment_v01",
+        "input_frozen_at_utc": "2026-12-04T05:49:15.281819+00:00",
         "model_created_at_utc": "2026-12-03T20:12:35.262458+00:00",
         "model_role": "formal_primary",
         "model_sha256": "a126c814b9612c3b2fe518c4590ed1d4cad1008c5684a846a7af27a91902aa58",
@@ -343206,7 +343287,6 @@
         "no_historical_prediction_overwrite": true,
         "not_an_actual_purchase": true,
         "odds_used": false,
-        "original_v1_coefficients_trained": true,
         "performance_improvement_unproven": true,
         "promotion_basis": "explicit_user_authorized_forward_only",
         "result_data_used": false,
@@ -343223,28 +343303,28 @@
         "actual_ticket_or_allocation_changed": false,
         "after_first_head": "1",
         "after_head_shares": {
-          "1": 0.630536,
-          "2": 0.167474,
-          "3": 0.087524,
-          "4": 0.064446,
-          "5": 0.029864,
-          "6": 0.020156
+          "1": 0.631959,
+          "2": 0.16775,
+          "3": 0.087083,
+          "4": 0.063931,
+          "5": 0.029446,
+          "6": 0.01983
         },
-        "after_ranked_sha256": "5cd3df83ac1da633b1383ef150a6b0495683b90e2185836b8f46dc1a19cb0004",
+        "after_ranked_sha256": "882538f10ce3348842ce4675227284caa4adfd10473ddaa0c4d5cf51799eef83",
         "before_first_head": "1",
         "before_head_shares": {
-          "1": 0.651884,
-          "2": 0.162517,
-          "3": 0.079099,
-          "4": 0.05796,
-          "5": 0.02898,
-          "6": 0.019559
+          "1": 0.653253,
+          "2": 0.162759,
+          "3": 0.078689,
+          "4": 0.057489,
+          "5": 0.02857,
+          "6": 0.01924
         },
-        "before_ranked_sha256": "95950df565f6af01bbae1dbf691936fcffc8928563d603e247413c2646ef3031",
+        "before_ranked_sha256": "5b6ee16f5e4082edbf18ff96e215b879ba9bc19e6e79342954327776ac71de96",
         "calibrated": false,
         "direction_effect_trained": false,
         "formal_component": true,
-        "frozen_at_utc": "2026-12-04T05:44:03.078732+00:00",
+        "frozen_at_utc": "2026-12-04T05:49:15.281819+00:00",
         "learned_model_sha256": "a126c814b9612c3b2fe518c4590ed1d4cad1008c5684a846a7af27a91902aa58",
         "learned_training_n": 6095,
         "max_abs_log_shift": 0.085,
@@ -343258,55 +343338,75 @@
         "same_time_before_expert_control_bets": [
           {
             "combination": "1-2-3",
-            "relative_score": 0.11623591762909412,
-            "virtual_yen": 14000
-          },
-          {
-            "combination": "1-2-4",
-            "relative_score": 0.09925010173919736,
+            "relative_score": 0.11723234191008937,
             "virtual_yen": 12000
           },
           {
-            "combination": "1-3-2",
-            "relative_score": 0.07329984622891267,
+            "combination": "1-2-4",
+            "relative_score": 0.09996137584735974,
             "virtual_yen": 10000
           },
           {
+            "combination": "1-3-2",
+            "relative_score": 0.07353626368515949,
+            "virtual_yen": 8000
+          },
+          {
             "combination": "1-4-2",
-            "relative_score": 0.051637566126612654,
-            "virtual_yen": 7000
+            "relative_score": 0.05164840791960001,
+            "virtual_yen": 6000
           },
           {
             "combination": "1-2-5",
-            "relative_score": 0.04909876210463422,
-            "virtual_yen": 7000
+            "relative_score": 0.049357020538016376,
+            "virtual_yen": 5000
+          },
+          {
+            "combination": "1-3-4",
+            "relative_score": 0.04539574411542667,
+            "virtual_yen": 5000
+          },
+          {
+            "combination": "1-4-3",
+            "relative_score": 0.03601601933185782,
+            "virtual_yen": 4000
           }
         ],
         "same_time_comparison_status": "MATCHED_SAME_TIME",
         "same_time_final_control_bets": [
           {
             "combination": "1-2-3",
-            "relative_score": 0.11623591762909412,
-            "virtual_yen": 13000
+            "relative_score": 0.11723234191008937,
+            "virtual_yen": 9000
           },
           {
             "combination": "1-2-4",
-            "relative_score": 0.09925010173919736,
-            "virtual_yen": 11000
-          },
-          {
-            "combination": "1-3-2",
-            "relative_score": 0.07329984622891267,
+            "relative_score": 0.09996137584735974,
             "virtual_yen": 8000
           },
           {
+            "combination": "1-3-2",
+            "relative_score": 0.07353626368515949,
+            "virtual_yen": 6000
+          },
+          {
+            "combination": "1-4-2",
+            "relative_score": 0.05164840791960001,
+            "virtual_yen": 5000
+          },
+          {
+            "combination": "1-2-5",
+            "relative_score": 0.049357020538016376,
+            "virtual_yen": 4000
+          },
+          {
             "combination": "2-1-3",
-            "relative_score": 0.032645486664577776,
+            "relative_score": 0.03289320293616166,
             "virtual_yen": 10000
           },
           {
             "combination": "2-1-4",
-            "relative_score": 0.028062128489661272,
+            "relative_score": 0.02823565053530543,
             "virtual_yen": 8000
           }
         ],
@@ -343331,7 +343431,7 @@
             "combination": "1-2-3",
             "conditional_reason": "1コース 最短先マイを守る（ST差の仮説） → 2コース2着 → 3コース3着",
             "head_course": 1,
-            "relative_score": 0.070158,
+            "relative_score": 0.06452,
             "scenario": "先マイ・逃げ",
             "virtual_yen": 8000
           },
@@ -343339,7 +343439,7 @@
             "combination": "1-2-4",
             "conditional_reason": "1コース 最短先マイを守る（ST差の仮説） → 2コース2着 → 4コース3着",
             "head_course": 1,
-            "relative_score": 0.0591,
+            "relative_score": 0.054135,
             "scenario": "先マイ・逃げ",
             "virtual_yen": 7000
           },
@@ -343347,47 +343447,47 @@
             "combination": "1-3-2",
             "conditional_reason": "1コース 最短先マイを守る（ST差の仮説） → 3コース2着 → 2コース3着",
             "head_course": 1,
-            "relative_score": 0.045058,
+            "relative_score": 0.044323,
             "scenario": "先マイ・逃げ",
             "virtual_yen": 6000
-          },
-          {
-            "combination": "1-2-5",
-            "conditional_reason": "1コース 最短先マイを守る（ST差の仮説） → 2コース2着 → 5コース3着",
-            "head_course": 1,
-            "relative_score": 0.041138,
-            "scenario": "先マイ・逃げ",
-            "virtual_yen": 6000
-          },
-          {
-            "combination": "2-1-3",
-            "conditional_reason": "2コース 差し・まくり両にらみ（ST差の仮説） → 1コース2着 → 3コース3着",
-            "head_course": 2,
-            "relative_score": 0.03935,
-            "scenario": "差し",
-            "virtual_yen": 5000
           },
           {
             "combination": "1-4-2",
             "conditional_reason": "1コース 最短先マイを守る（ST差の仮説） → 4コース2着 → 2コース3着",
             "head_course": 1,
-            "relative_score": 0.03682,
+            "relative_score": 0.036547,
             "scenario": "先マイ・逃げ",
+            "virtual_yen": 5000
+          },
+          {
+            "combination": "1-2-5",
+            "conditional_reason": "1コース 最短先マイを守る（ST差の仮説） → 2コース2着 → 5コース3着",
+            "head_course": 1,
+            "relative_score": 0.035964,
+            "scenario": "先マイ・逃げ",
+            "virtual_yen": 5000
+          },
+          {
+            "combination": "2-1-3",
+            "conditional_reason": "2コース 差し・まくり両にらみ（ST差の仮説） → 1コース2着 → 3コース3着",
+            "head_course": 2,
+            "relative_score": 0.035032,
+            "scenario": "差し",
             "virtual_yen": 5000
           },
           {
             "combination": "1-2-6",
             "conditional_reason": "1コース 最短先マイを守る（ST差の仮説） → 2コース2着 → 6コース3着",
             "head_course": 1,
-            "relative_score": 0.035746,
+            "relative_score": 0.03196,
             "scenario": "先マイ・逃げ",
             "virtual_yen": 5000
           },
           {
-            "combination": "2-1-4",
-            "conditional_reason": "2コース 差し・まくり両にらみ（ST差の仮説） → 1コース2着 → 4コース3着",
+            "combination": "2-3-1",
+            "conditional_reason": "2コース 差し・まくり両にらみ（ST差の仮説） → 3コース2着 → 1コース3着",
             "head_course": 2,
-            "relative_score": 0.032663,
+            "relative_score": 0.031019,
             "scenario": "差し",
             "virtual_yen": 5000
           },
@@ -343395,106 +343495,37 @@
             "combination": "1-5-2",
             "conditional_reason": "1コース 最短先マイを守る（ST差の仮説） → 5コース2着 → 2コース3着",
             "head_course": 1,
-            "relative_score": 0.019733,
+            "relative_score": 0.018138,
             "scenario": "先マイ・逃げ",
-            "virtual_yen": 3000
+            "virtual_yen": 4000
           }
         ],
-        "frozen_at_utc": "2026-12-04T05:44:03.078732+00:00",
+        "frozen_at_utc": "2026-12-04T05:49:15.281819+00:00",
         "model_role": "shadow_validation",
         "model_version": "tactical-outside-start-wake-v0.9-untrained",
         "point_count": 9,
-        "sha256": "e22f7e9bb848185cb763a71e0280d067f904e159b7fd8b38e20b77762b060553",
+        "sha256": "3f47bdaed2eae8712da94b6e20906300de399ba5eb7d3f5b5b0cbab1e2a647c4",
         "source_note": "v0.9 previous main frozen at same pre-cutoff instant; no result"
       },
       "model_role": "main",
-      "model_version": "four-factor-learned-v1-conditional-choice-trained",
-      "original_exhibition_formal_v1": {
-        "base_learned_model_sha256": "a126c814b9612c3b2fe518c4590ed1d4cad1008c5684a846a7af27a91902aa58",
-        "capture_sha256": "9eee1ea790ed22109b7b0f095a04b0a751d1d80747cf6dab86fdf5d7e852a1bb",
-        "captured_at_utc": "2026-12-04T05:44:02.503811+00:00",
-        "coefficient_policy_sha256": "8dbf817daaedcaade6a4ccf09bcb2370c28d2e56d34a7907e695120f316f11c1",
-        "composite_inference_sha256": "607204133f146a31ff2fc8071fb84a765a94e8825e6785cb307dd930a0f2531b",
-        "corner_guard_policy_sha256": null,
-        "formal_component": true,
-        "frozen_at_utc": "2026-12-04T05:44:03.078732+00:00",
-        "measurement_sha256": "75c58fcbb05c7cf1cc53c58adf14165af310721133690bf12a82d943dc9c4c6b",
-        "metrics_complete_six_boats": [
-          "lap_time",
-          "straight_time",
-          "turn_time"
-        ],
-        "missing_expected_metrics": [],
-        "no_results_or_payouts_used": true,
-        "not_a_retrained_statistical_model": true,
-        "pre_cutoff_only": true,
-        "profile_stage_weights": {
-          "first": {
-            "lap_time": 0.0391,
-            "turn_time": 0.0409
-          },
-          "second": {
-            "lap_time": 0.0291,
-            "straight_time": 0.0011,
-            "turn_time": 0.0094
-          },
-          "third": {
-            "straight_time": 0.0193,
-            "turn_time": 0.0357
-          }
-        },
-        "profile_trained_through_jst": "2026-11-13",
-        "profile_training_races": 18,
-        "prospective_accuracy_improvement_unproven": true,
-        "race": 10,
-        "regular_exhibition_already_verified": true,
-        "same_point_count": true,
-        "same_time_base_bets": [
-          {
-            "combination": "1-2-3",
-            "relative_score": 0.1124293820805157,
-            "virtual_yen": 13000
-          },
-          {
-            "combination": "1-2-4",
-            "relative_score": 0.09599982378573528,
-            "virtual_yen": 11000
-          },
-          {
-            "combination": "1-3-2",
-            "relative_score": 0.07089939655666912,
-            "virtual_yen": 8000
-          },
-          {
-            "combination": "2-1-3",
-            "relative_score": 0.03364121740181644,
-            "virtual_yen": 10000
-          },
-          {
-            "combination": "2-1-4",
-            "relative_score": 0.028918060710142326,
-            "virtual_yen": 8000
-          }
-        ],
-        "six_boat_names_matched_program": true,
-        "source_body_sha256": "32570bf5f8c6467e3f4fb5a1c6af74762cab65141f0d3a05aa3dfa2fdb52038e",
-        "source_url": "https://race.boatcast.jp/txt/11/bc_oriten_20261204_11_10.txt",
-        "ticket_or_stake_changed": true,
-        "trained_coefficient": true,
-        "venue_code": "11",
-        "version": "original-exhibition-venue-v1-venue-fit",
-        "virtual_stake_yen_each": 50000
+      "model_upgrade": {
+        "new_model": "four-factor-learned-v1-conditional-choice-trained",
+        "previous_model": "four-factor-learned-v1-conditional-choice-trained",
+        "previous_sha256": "fb2c1700c9b38d3a60df5f478dc632f142f4cb3ce59c1be6f4aef8380da57c64",
+        "revision_at_utc": "2026-12-04T05:49:15.281819+00:00",
+        "same_race_pre_cutoff_revision": true
       },
+      "model_version": "four-factor-learned-v1-conditional-choice-trained",
       "phase": "exhibition",
-      "point_count": 5,
-      "point_reason": "統計学習モデルで1着→2着→3着を条件付き再評価。5点は旧正式モデルの点数と一致／仮想5万円・未校正／学習済み風速・波高効果を維持し、場内の追い風・向かい風別に3連単順位・配分を再計算（未校正）／本線約65%・逆転約35%の展開別配分、同点数・仮想5万円。旧買い目と配分は保存し、結果を見ずに採用／オリ展場別v1で出走6艇の実測を着順ごとに補正（未校正）／本線約65%・逆転約35%の展開別配分、同点数・仮想5万円。旧買い目と配分は保存し、結果を見ずに採用",
+      "point_count": 7,
+      "point_reason": "統計学習モデルで1着→2着→3着を条件付き再評価。7点は旧正式モデルの点数と一致／仮想5万円・未校正／学習済み風速・波高効果を維持し、場内の追い風・向かい風別に3連単順位・配分を再計算（未校正）／本線約65%・逆転約35%の展開別配分、同点数・仮想5万円。旧買い目と配分は保存し、結果を見ずに採用",
       "postrace_conditional_control": {
         "bets": [
           {
             "combination": "1-2-4",
             "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から4コース3着（攻め方未確定）",
             "head_course": 1,
-            "relative_score": 0.043439,
+            "relative_score": 0.042352,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 7000
           },
@@ -343502,15 +343533,7 @@
             "combination": "1-2-3",
             "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から3コース3着（攻め方未確定）",
             "head_course": 1,
-            "relative_score": 0.042362,
-            "scenario": "攻め方未確定・全艇の残存評価",
-            "virtual_yen": 7000
-          },
-          {
-            "combination": "1-2-6",
-            "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から6コース3着（攻め方未確定）",
-            "head_course": 1,
-            "relative_score": 0.036287,
+            "relative_score": 0.041204,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 7000
           },
@@ -343518,7 +343541,15 @@
             "combination": "1-4-2",
             "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 4コース2着 → 残り4艇から2コース3着（攻め方未確定）",
             "head_course": 1,
-            "relative_score": 0.035884,
+            "relative_score": 0.035604,
+            "scenario": "攻め方未確定・全艇の残存評価",
+            "virtual_yen": 7000
+          },
+          {
+            "combination": "1-2-6",
+            "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から6コース3着（攻め方未確定）",
+            "head_course": 1,
+            "relative_score": 0.035147,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 7000
           },
@@ -343526,15 +343557,15 @@
             "combination": "1-3-2",
             "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 3コース2着 → 残り4艇から2コース3着（攻め方未確定）",
             "head_course": 1,
-            "relative_score": 0.035543,
+            "relative_score": 0.035138,
             "scenario": "攻め方未確定・全艇の残存評価",
-            "virtual_yen": 6000
+            "virtual_yen": 7000
           },
           {
             "combination": "2-1-4",
             "conditional_reason": "2コース頭の条件で残り5艇を能力評価 → 1コース2着 → 残り4艇から4コース3着（攻め方未確定）",
             "head_course": 2,
-            "relative_score": 0.021269,
+            "relative_score": 0.020167,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 5000
           },
@@ -343542,15 +343573,15 @@
             "combination": "2-1-3",
             "conditional_reason": "2コース頭の条件で残り5艇を能力評価 → 1コース2着 → 残り4艇から3コース3着（攻め方未確定）",
             "head_course": 2,
-            "relative_score": 0.020727,
+            "relative_score": 0.019606,
             "scenario": "攻め方未確定・全艇の残存評価",
-            "virtual_yen": 5000
+            "virtual_yen": 4000
           },
           {
             "combination": "3-2-1",
             "conditional_reason": "3コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から1コース3着（攻め方未確定）",
             "head_course": 3,
-            "relative_score": 0.010465,
+            "relative_score": 0.010646,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 3000
           },
@@ -343558,12 +343589,12 @@
             "combination": "3-1-2",
             "conditional_reason": "3コース頭の条件で残り5艇を能力評価 → 1コース2着 → 残り4艇から2コース3着（攻め方未確定）",
             "head_course": 3,
-            "relative_score": 0.009668,
+            "relative_score": 0.009825,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 3000
           }
         ],
-        "frozen_at_utc": "2026-12-04T05:44:03.078732+00:00",
+        "frozen_at_utc": "2026-12-04T05:49:15.281819+00:00",
         "generated_pre_cutoff": true,
         "model_version": "four-factor-v1.2-head-coverage-untrained",
         "scope": "same-input v1.2 head-coverage research control, no extra stake"
@@ -343578,7 +343609,7 @@
             "course": 3,
             "exhibition_f_ignored": false,
             "exhibition_lead_sec": -0.04,
-            "go_ratio": 0.777,
+            "go_ratio": 0.791,
             "head_multiplier": 1,
             "inside_one_survivor_supported": false,
             "lane": 3,
@@ -343589,7 +343620,7 @@
             "course": 4,
             "exhibition_f_ignored": false,
             "exhibition_lead_sec": -0.07,
-            "go_ratio": 1.026,
+            "go_ratio": 1.03,
             "head_multiplier": 1,
             "inside_one_survivor_supported": false,
             "lane": 4,
@@ -343600,7 +343631,7 @@
             "course": 5,
             "exhibition_f_ignored": false,
             "exhibition_lead_sec": -0.06,
-            "go_ratio": 0.861,
+            "go_ratio": 0.85,
             "head_multiplier": 1,
             "inside_one_survivor_supported": false,
             "lane": 5,
@@ -343611,7 +343642,7 @@
             "course": 6,
             "exhibition_f_ignored": false,
             "exhibition_lead_sec": -0.08,
-            "go_ratio": 1.039,
+            "go_ratio": 1.047,
             "head_multiplier": 1,
             "inside_one_survivor_supported": false,
             "lane": 6,
@@ -343637,14 +343668,10 @@
           "motor_top_2_percent": 28.47,
           "name": "落合 直子",
           "national_win_rate": 6.08,
-          "original_exhibition": {
-            "lap_time": 36.77,
-            "straight_time": 7.63,
-            "turn_time": 5.7
-          },
+          "original_exhibition": {},
           "racer_context": null,
           "racer_id": 4289,
-          "relative_weight": 2.41925,
+          "relative_weight": 2.10421,
           "tilt": 0.0
         },
         {
@@ -343658,14 +343685,10 @@
           "motor_top_2_percent": 45.33,
           "name": "塩崎 桐加",
           "national_win_rate": 6.12,
-          "original_exhibition": {
-            "lap_time": 37.4,
-            "straight_time": 7.73,
-            "turn_time": 5.57
-          },
+          "original_exhibition": {},
           "racer_context": null,
           "racer_id": 4589,
-          "relative_weight": 1.75564,
+          "relative_weight": 1.59975,
           "tilt": 0.0
         },
         {
@@ -343679,14 +343702,10 @@
           "motor_top_2_percent": 33.54,
           "name": "谷川 里江",
           "national_win_rate": 5.29,
-          "original_exhibition": {
-            "lap_time": 38.57,
-            "straight_time": 7.7,
-            "turn_time": 6.1
-          },
+          "original_exhibition": {},
           "racer_context": null,
           "racer_id": 3302,
-          "relative_weight": 1.02865,
+          "relative_weight": 1.12365,
           "tilt": -0.5
         },
         {
@@ -343700,14 +343719,10 @@
           "motor_top_2_percent": 39.35,
           "name": "角 ひとみ",
           "national_win_rate": 5.4,
-          "original_exhibition": {
-            "lap_time": 38.3,
-            "straight_time": 7.83,
-            "turn_time": 6.2
-          },
+          "original_exhibition": {},
           "racer_context": null,
           "racer_id": 3334,
-          "relative_weight": 0.8794,
+          "relative_weight": 0.96585,
           "tilt": -0.5
         },
         {
@@ -343721,14 +343736,10 @@
           "motor_top_2_percent": 30.32,
           "name": "根岸 真優",
           "national_win_rate": 4.37,
-          "original_exhibition": {
-            "lap_time": 37.95,
-            "straight_time": 7.67,
-            "turn_time": 5.97
-          },
+          "original_exhibition": {},
           "racer_context": null,
           "racer_id": 5322,
-          "relative_weight": 0.7499,
+          "relative_weight": 0.75515,
           "tilt": 0.0
         },
         {
@@ -343742,14 +343753,10 @@
           "motor_top_2_percent": 39.86,
           "name": "森 陽多",
           "national_win_rate": 4.02,
-          "original_exhibition": {
-            "lap_time": 37.98,
-            "straight_time": 7.7,
-            "turn_time": 6.25
-          },
+          "original_exhibition": {},
           "racer_context": null,
           "racer_id": 5335,
-          "relative_weight": 0.61795,
+          "relative_weight": 0.6537,
           "tilt": -0.5
         }
       ],
@@ -343757,44 +343764,44 @@
       "role_changes": [],
       "role_coverage": {
         "1": {
-          "first": 0.6666176618285213,
-          "note": "オリ展場別v1補正後の相対評価・確率校正前",
-          "second": 0.16234230200991942,
-          "third": 0.07231387949790481
+          "first": 0.631959270610286,
+          "note": "保存済み学習係数＋風向別前向き補正・未校正",
+          "second": 0.17433917751170763,
+          "third": 0.07904947678245645
         },
         "2": {
-          "first": 0.166190381461669,
-          "note": "オリ展場別v1補正後の相対評価・確率校正前",
-          "second": 0.36644528467382653,
-          "third": 0.20429544572031388
+          "first": 0.16774995417347616,
+          "note": "保存済み学習係数＋風向別前向き補正・未校正",
+          "second": 0.3506653887460393,
+          "third": 0.2041965267567239
         },
         "3": {
-          "first": 0.07085655898647658,
-          "note": "オリ展場別v1補正後の相対評価・確率校正前",
-          "second": 0.20378884976773132,
-          "third": 0.2518590198760857
+          "first": 0.08708324088808278,
+          "note": "保存済み学習係数＋風向別前向き補正・未校正",
+          "second": 0.20594378526945942,
+          "third": 0.24397984912387138
         },
         "4": {
-          "first": 0.05086953221031604,
-          "note": "オリ展場別v1補正後の相対評価・確率校正前",
-          "second": 0.15168973657059115,
-          "third": 0.2333958841414118
+          "first": 0.06393123797250866,
+          "note": "保存済み学習係数＋風向別前向き補正・未校正",
+          "second": 0.15467313832029464,
+          "third": 0.23649722154736194
         },
         "5": {
-          "first": 0.027777060537356076,
-          "note": "オリ展場別v1補正後の相対評価・確率校正前",
-          "second": 0.07434151948309684,
-          "third": 0.1414809579788119
+          "first": 0.0294459062558166,
+          "note": "保存済み学習係数＋風向別前向き補正・未校正",
+          "second": 0.07309012219008548,
+          "third": 0.13739130114363737
         },
         "6": {
-          "first": 0.01768880497566136,
-          "note": "オリ展場別v1補正後の相対評価・確率校正前",
-          "second": 0.041392307494834885,
-          "third": 0.09665481278547206
+          "first": 0.019830390099829877,
+          "note": "保存済み学習係数＋風向別前向き補正・未校正",
+          "second": 0.04128838796241354,
+          "third": 0.09888562464594874
         }
       },
       "scenario": "【専門家型・展開実験v0.1】本線1頭／逆転2頭・第一候補1-2-3（配分仮説、的中率・回収率の改善未証明）",
-      "sha256": "fb2c1700c9b38d3a60df5f478dc632f142f4cb3ce59c1be6f4aef8380da57c64",
+      "sha256": "023f31aca3c73d0e18fd075bec4c68d961847a619c803abe9e5d757834d5ff58",
       "source_url": "https://boatraceopenapi.github.io/api/v1/2026/20261204.json",
       "start_v07": {
         "calibrated": false,
@@ -343803,27 +343810,27 @@
         "prediction_only": true,
         "second_given_inside_first": [
           {
-            "conditional_relative_weight": 0.30857,
+            "conditional_relative_weight": 0.30314,
             "course": 2,
             "lane": 2
           },
           {
-            "conditional_relative_weight": 0.19476,
+            "conditional_relative_weight": 0.19665,
             "course": 3,
             "lane": 3
           },
           {
-            "conditional_relative_weight": 0.19478,
+            "conditional_relative_weight": 0.19775,
             "course": 4,
             "lane": 4
           },
           {
-            "conditional_relative_weight": 0.14985,
+            "conditional_relative_weight": 0.14923,
             "course": 5,
             "lane": 5
           },
           {
-            "conditional_relative_weight": 0.15205,
+            "conditional_relative_weight": 0.15323,
             "course": 6,
             "lane": 6
           }
@@ -343854,7 +343861,7 @@
             "lane": 2,
             "nearest_gap_sec": -0.04,
             "second_evidence": false,
-            "speed_ratio": 1.097,
+            "speed_ratio": 1.099,
             "tactic_candidates": [],
             "turn_ratio": 1.099,
             "wall_hole": false
@@ -343869,9 +343876,9 @@
             "lane": 3,
             "nearest_gap_sec": -0.01,
             "second_evidence": false,
-            "speed_ratio": 0.777,
+            "speed_ratio": 0.791,
             "tactic_candidates": [],
-            "turn_ratio": 0.774,
+            "turn_ratio": 0.791,
             "wall_hole": false
           },
           {
@@ -343884,9 +343891,9 @@
             "lane": 4,
             "nearest_gap_sec": -0.02,
             "second_evidence": false,
-            "speed_ratio": 1.026,
+            "speed_ratio": 1.03,
             "tactic_candidates": [],
-            "turn_ratio": 1.027,
+            "turn_ratio": 1.03,
             "wall_hole": false
           },
           {
@@ -343899,9 +343906,9 @@
             "lane": 5,
             "nearest_gap_sec": 0.01,
             "second_evidence": false,
-            "speed_ratio": 0.861,
+            "speed_ratio": 0.85,
             "tactic_candidates": [],
-            "turn_ratio": 0.861,
+            "turn_ratio": 0.85,
             "wall_hole": false
           },
           {
@@ -343914,9 +343921,9 @@
             "lane": 6,
             "nearest_gap_sec": 0.01,
             "second_evidence": false,
-            "speed_ratio": 1.039,
+            "speed_ratio": 1.047,
             "tactic_candidates": [],
-            "turn_ratio": 1.038,
+            "turn_ratio": 1.047,
             "wall_hole": false
           }
         ]
@@ -343926,33 +343933,43 @@
         "bets": [
           {
             "combination": "1-2-3",
-            "relative_score": 0.1163910929784473,
-            "virtual_yen": 14000
-          },
-          {
-            "combination": "1-2-4",
-            "relative_score": 0.09415560935419942,
+            "relative_score": 0.11736831210222752,
             "virtual_yen": 12000
           },
           {
-            "combination": "1-3-2",
-            "relative_score": 0.07474838285314378,
+            "combination": "1-2-4",
+            "relative_score": 0.09482560497085758,
             "virtual_yen": 10000
           },
           {
+            "combination": "1-3-2",
+            "relative_score": 0.07495149827878007,
+            "virtual_yen": 8000
+          },
+          {
             "combination": "1-2-5",
-            "relative_score": 0.05035422277732984,
-            "virtual_yen": 7000
+            "relative_score": 0.05064088370676764,
+            "virtual_yen": 6000
           },
           {
             "combination": "1-4-2",
-            "relative_score": 0.049566708046611174,
-            "virtual_yen": 7000
+            "relative_score": 0.04955973493560125,
+            "virtual_yen": 5000
+          },
+          {
+            "combination": "1-3-4",
+            "relative_score": 0.044656140486421546,
+            "virtual_yen": 5000
+          },
+          {
+            "combination": "1-2-6",
+            "relative_score": 0.037376997039622994,
+            "virtual_yen": 4000
           }
         ],
         "calibrated": false,
         "formal_bets_unchanged": true,
-        "frozen_at_utc": "2026-12-04T05:44:03.078732+00:00",
+        "frozen_at_utc": "2026-12-04T05:49:15.281819+00:00",
         "model_role": "research_shadow",
         "no_additional_stake": true,
         "not_formal": true,
@@ -343962,8 +343979,8 @@
         "result_data_used": false,
         "same_point_count": true,
         "same_race_same_time": true,
-        "source_input_sha256": "2dcb070ff6d23d5dfed0d00f5241138d5d33d6ea34f40284d6f5c5b789551576",
-        "source_main_bets_sha256": "cf3f5fe6bc8fcccd1dadd731f6afcfd171e779545d97521639ac1af7c8713e55",
+        "source_input_sha256": "fc6a1618ab4cf8388f3d62ee89dfd801dc34349833ec985f4323b2520069d055",
+        "source_main_bets_sha256": "01b937e2f9de82f0679df49d4eef3f641cdca30a358e7bdac23967138c088808",
         "trained_through": "2026-12-03",
         "training_n": 6095,
         "version": "third-place-context-v0.1-research-only",
@@ -344035,7 +344052,7 @@
             "combination": "1-2-4",
             "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から4コース3着（攻め方未確定）",
             "head_course": 1,
-            "relative_score": 0.043439,
+            "relative_score": 0.042352,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 7000
           },
@@ -344043,15 +344060,7 @@
             "combination": "1-2-3",
             "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から3コース3着（攻め方未確定）",
             "head_course": 1,
-            "relative_score": 0.042362,
-            "scenario": "攻め方未確定・全艇の残存評価",
-            "virtual_yen": 7000
-          },
-          {
-            "combination": "1-2-6",
-            "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から6コース3着（攻め方未確定）",
-            "head_course": 1,
-            "relative_score": 0.036287,
+            "relative_score": 0.041204,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 7000
           },
@@ -344059,7 +344068,15 @@
             "combination": "1-4-2",
             "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 4コース2着 → 残り4艇から2コース3着（攻め方未確定）",
             "head_course": 1,
-            "relative_score": 0.035884,
+            "relative_score": 0.035604,
+            "scenario": "攻め方未確定・全艇の残存評価",
+            "virtual_yen": 7000
+          },
+          {
+            "combination": "1-2-6",
+            "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から6コース3着（攻め方未確定）",
+            "head_course": 1,
+            "relative_score": 0.035147,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 7000
           },
@@ -344067,15 +344084,15 @@
             "combination": "1-3-2",
             "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 3コース2着 → 残り4艇から2コース3着（攻め方未確定）",
             "head_course": 1,
-            "relative_score": 0.035543,
+            "relative_score": 0.035138,
             "scenario": "攻め方未確定・全艇の残存評価",
-            "virtual_yen": 6000
+            "virtual_yen": 7000
           },
           {
             "combination": "2-1-4",
             "conditional_reason": "2コース頭の条件で残り5艇を能力評価 → 1コース2着 → 残り4艇から4コース3着（攻め方未確定）",
             "head_course": 2,
-            "relative_score": 0.021269,
+            "relative_score": 0.020167,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 5000
           },
@@ -344083,15 +344100,15 @@
             "combination": "2-1-3",
             "conditional_reason": "2コース頭の条件で残り5艇を能力評価 → 1コース2着 → 残り4艇から3コース3着（攻め方未確定）",
             "head_course": 2,
-            "relative_score": 0.020727,
+            "relative_score": 0.019606,
             "scenario": "攻め方未確定・全艇の残存評価",
-            "virtual_yen": 5000
+            "virtual_yen": 4000
           },
           {
             "combination": "3-2-1",
             "conditional_reason": "3コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から1コース3着（攻め方未確定）",
             "head_course": 3,
-            "relative_score": 0.010465,
+            "relative_score": 0.010646,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 3000
           },
@@ -344099,13 +344116,13 @@
             "combination": "3-1-2",
             "conditional_reason": "3コース頭の条件で残り5艇を能力評価 → 1コース2着 → 残り4艇から2コース3着（攻め方未確定）",
             "head_course": 3,
-            "relative_score": 0.009668,
+            "relative_score": 0.009825,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 3000
           }
         ],
         "control_model": "four-factor-v1.4-without-venue-tactics",
-        "frozen_at_utc": "2026-12-04T05:44:03.078732+00:00",
+        "frozen_at_utc": "2026-12-04T05:49:15.281819+00:00",
         "generated_pre_cutoff": true,
         "no_additional_stake": true,
         "point_count_unchanged": true,
@@ -344114,7 +344131,7 @@
             "combination": "1-2-4",
             "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から4コース3着（攻め方未確定）",
             "head_course": 1,
-            "relative_score": 0.043439,
+            "relative_score": 0.042352,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 7000
           },
@@ -344122,15 +344139,7 @@
             "combination": "1-2-3",
             "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から3コース3着（攻め方未確定）",
             "head_course": 1,
-            "relative_score": 0.042362,
-            "scenario": "攻め方未確定・全艇の残存評価",
-            "virtual_yen": 7000
-          },
-          {
-            "combination": "1-2-6",
-            "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から6コース3着（攻め方未確定）",
-            "head_course": 1,
-            "relative_score": 0.036287,
+            "relative_score": 0.041204,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 7000
           },
@@ -344138,7 +344147,15 @@
             "combination": "1-4-2",
             "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 4コース2着 → 残り4艇から2コース3着（攻め方未確定）",
             "head_course": 1,
-            "relative_score": 0.035884,
+            "relative_score": 0.035604,
+            "scenario": "攻め方未確定・全艇の残存評価",
+            "virtual_yen": 7000
+          },
+          {
+            "combination": "1-2-6",
+            "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から6コース3着（攻め方未確定）",
+            "head_course": 1,
+            "relative_score": 0.035147,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 7000
           },
@@ -344146,15 +344163,15 @@
             "combination": "1-3-2",
             "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 3コース2着 → 残り4艇から2コース3着（攻め方未確定）",
             "head_course": 1,
-            "relative_score": 0.035543,
+            "relative_score": 0.035138,
             "scenario": "攻め方未確定・全艇の残存評価",
-            "virtual_yen": 6000
+            "virtual_yen": 7000
           },
           {
             "combination": "2-1-4",
             "conditional_reason": "2コース頭の条件で残り5艇を能力評価 → 1コース2着 → 残り4艇から4コース3着（攻め方未確定）",
             "head_course": 2,
-            "relative_score": 0.021269,
+            "relative_score": 0.020167,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 5000
           },
@@ -344162,15 +344179,15 @@
             "combination": "2-1-3",
             "conditional_reason": "2コース頭の条件で残り5艇を能力評価 → 1コース2着 → 残り4艇から3コース3着（攻め方未確定）",
             "head_course": 2,
-            "relative_score": 0.020727,
+            "relative_score": 0.019606,
             "scenario": "攻め方未確定・全艇の残存評価",
-            "virtual_yen": 5000
+            "virtual_yen": 4000
           },
           {
             "combination": "3-2-1",
             "conditional_reason": "3コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から1コース3着（攻め方未確定）",
             "head_course": 3,
-            "relative_score": 0.010465,
+            "relative_score": 0.010646,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 3000
           },
@@ -344178,7 +344195,7 @@
             "combination": "3-1-2",
             "conditional_reason": "3コース頭の条件で残り5艇を能力評価 → 1コース2着 → 残り4艇から2コース3着（攻め方未確定）",
             "head_course": 3,
-            "relative_score": 0.009668,
+            "relative_score": 0.009825,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 3000
           }
@@ -344190,7 +344207,7 @@
             "combination": "1-2-4",
             "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から4コース3着（攻め方未確定）",
             "head_course": 1,
-            "relative_score": 0.043233,
+            "relative_score": 0.042321,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 7000
           },
@@ -344198,15 +344215,7 @@
             "combination": "1-2-3",
             "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から3コース3着（攻め方未確定）",
             "head_course": 1,
-            "relative_score": 0.042256,
-            "scenario": "攻め方未確定・全艇の残存評価",
-            "virtual_yen": 7000
-          },
-          {
-            "combination": "1-2-6",
-            "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から6コース3着（攻め方未確定）",
-            "head_course": 1,
-            "relative_score": 0.036103,
+            "relative_score": 0.041173,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 7000
           },
@@ -344214,7 +344223,7 @@
             "combination": "1-4-2",
             "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 4コース2着 → 残り4艇から2コース3着（攻め方未確定）",
             "head_course": 1,
-            "relative_score": 0.035962,
+            "relative_score": 0.035615,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 7000
           },
@@ -344222,7 +344231,15 @@
             "combination": "1-3-2",
             "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 3コース2着 → 残り4艇から2コース3着（攻め方未確定）",
             "head_course": 1,
-            "relative_score": 0.035736,
+            "relative_score": 0.035149,
+            "scenario": "攻め方未確定・全艇の残存評価",
+            "virtual_yen": 7000
+          },
+          {
+            "combination": "1-2-6",
+            "conditional_reason": "1コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から6コース3着（攻め方未確定）",
+            "head_course": 1,
+            "relative_score": 0.03512,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 7000
           },
@@ -344230,7 +344247,7 @@
             "combination": "2-1-4",
             "conditional_reason": "2コース頭の条件で残り5艇を能力評価 → 1コース2着 → 残り4艇から4コース3着（攻め方未確定）",
             "head_course": 2,
-            "relative_score": 0.02088,
+            "relative_score": 0.020112,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 5000
           },
@@ -344238,7 +344255,7 @@
             "combination": "2-1-3",
             "conditional_reason": "2コース頭の条件で残り5艇を能力評価 → 1コース2着 → 残り4艇から3コース3着（攻め方未確定）",
             "head_course": 2,
-            "relative_score": 0.020396,
+            "relative_score": 0.019553,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 4000
           },
@@ -344246,7 +344263,7 @@
             "combination": "3-2-1",
             "conditional_reason": "3コース頭の条件で残り5艇を能力評価 → 2コース2着 → 残り4艇から1コース3着（攻め方未確定）",
             "head_course": 3,
-            "relative_score": 0.01051,
+            "relative_score": 0.010638,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 3000
           },
@@ -344254,7 +344271,7 @@
             "combination": "3-1-2",
             "conditional_reason": "3コース頭の条件で残り5艇を能力評価 → 1コース2着 → 残り4艇から2コース3着（攻め方未確定）",
             "head_course": 3,
-            "relative_score": 0.009731,
+            "relative_score": 0.009825,
             "scenario": "攻め方未確定・全艇の残存評価",
             "virtual_yen": 3000
           }
@@ -344271,7 +344288,7 @@
             "method_scenario_mix": {
               "sashi": 1
             },
-            "relative_go": 1.097,
+            "relative_go": 1.099,
             "relative_turn": 1.099,
             "st_gap_sec": -0.04
           },
@@ -344284,8 +344301,8 @@
               "makuri": 0.6,
               "makurizashi": 0.4
             },
-            "relative_go": 0.777,
-            "relative_turn": 0.774,
+            "relative_go": 0.791,
+            "relative_turn": 0.791,
             "st_gap_sec": -0.01
           },
           {
@@ -344297,8 +344314,8 @@
               "makuri": 0.75,
               "makurizashi": 0.25
             },
-            "relative_go": 1.026,
-            "relative_turn": 1.027,
+            "relative_go": 1.03,
+            "relative_turn": 1.03,
             "st_gap_sec": -0.02
           },
           {
@@ -344310,8 +344327,8 @@
               "makuri": 0.3,
               "makurizashi": 0.7
             },
-            "relative_go": 0.861,
-            "relative_turn": 0.861,
+            "relative_go": 0.85,
+            "relative_turn": 0.85,
             "st_gap_sec": 0.01
           },
           {
@@ -344323,8 +344340,8 @@
               "makuri": 0.15,
               "makurizashi": 0.85
             },
-            "relative_go": 1.039,
-            "relative_turn": 1.038,
+            "relative_go": 1.047,
+            "relative_turn": 1.047,
             "st_gap_sec": 0.01
           }
         ],
@@ -344357,7 +344374,7 @@
         "venue": "びわこ",
         "version": "venue-tactics-v2-23venues-ex-edogawa"
       },
-      "version_count": 2,
+      "version_count": 3,
       "wake_v09": {
         "applied_to_chaser_scores": true,
         "applies_to_all_head_courses": true,
@@ -344369,23 +344386,23 @@
             "second_chasers": [
               {
                 "course": 2,
-                "relative_multiplier": 0.9647
+                "relative_multiplier": 0.9656
               },
               {
                 "course": 3,
-                "relative_multiplier": 0.8553
+                "relative_multiplier": 0.8609
               },
               {
                 "course": 4,
-                "relative_multiplier": 0.8621
+                "relative_multiplier": 0.8687
               },
               {
                 "course": 5,
-                "relative_multiplier": 0.8255
+                "relative_multiplier": 0.8282
               },
               {
                 "course": 6,
-                "relative_multiplier": 0.8342
+                "relative_multiplier": 0.8391
               }
             ]
           },
@@ -344395,23 +344412,23 @@
             "second_chasers": [
               {
                 "course": 1,
-                "relative_multiplier": 0.8731
+                "relative_multiplier": 0.8728
               },
               {
                 "course": 3,
-                "relative_multiplier": 0.8325
+                "relative_multiplier": 0.8372
               },
               {
                 "course": 4,
-                "relative_multiplier": 0.8386
+                "relative_multiplier": 0.8443
               },
               {
                 "course": 5,
-                "relative_multiplier": 0.8053
+                "relative_multiplier": 0.8075
               },
               {
                 "course": 6,
-                "relative_multiplier": 0.8132
+                "relative_multiplier": 0.8174
               }
             ]
           },
@@ -344430,23 +344447,23 @@
             "second_chasers": [
               {
                 "course": 1,
-                "relative_multiplier": 1.015
+                "relative_multiplier": 0.9987
               },
               {
                 "course": 2,
-                "relative_multiplier": 1.089
+                "relative_multiplier": 1.0741
               },
               {
                 "course": 4,
-                "relative_multiplier": 0.9174
+                "relative_multiplier": 0.9196
               },
               {
                 "course": 5,
-                "relative_multiplier": 0.8649
+                "relative_multiplier": 0.8625
               },
               {
                 "course": 6,
-                "relative_multiplier": 0.8752
+                "relative_multiplier": 0.8749
               }
             ]
           },
@@ -344463,29 +344480,29 @@
               },
               {
                 "course": 3,
-                "relative_risk": 0.0483
+                "relative_risk": 0.0516
               }
             ],
             "second_chasers": [
               {
                 "course": 1,
-                "relative_multiplier": 0.9951
+                "relative_multiplier": 0.9767
               },
               {
                 "course": 2,
-                "relative_multiplier": 1.0691
+                "relative_multiplier": 1.05
               },
               {
                 "course": 3,
-                "relative_multiplier": 0.8923
+                "relative_multiplier": 0.8913
               },
               {
                 "course": 5,
-                "relative_multiplier": 0.8581
+                "relative_multiplier": 0.8549
               },
               {
                 "course": 6,
-                "relative_multiplier": 0.8681
+                "relative_multiplier": 0.867
               }
             ]
           },
@@ -344512,7 +344529,7 @@
             "second_chasers": [
               {
                 "course": 1,
-                "relative_multiplier": 1.1032
+                "relative_multiplier": 1.0975
               },
               {
                 "course": 2,
@@ -344520,15 +344537,15 @@
               },
               {
                 "course": 3,
-                "relative_multiplier": 0.9871
+                "relative_multiplier": 0.9941
               },
               {
                 "course": 4,
-                "relative_multiplier": 1.0068
+                "relative_multiplier": 1.0165
               },
               {
                 "course": 6,
-                "relative_multiplier": 0.9254
+                "relative_multiplier": 0.9313
               }
             ]
           },
@@ -344553,29 +344570,29 @@
               },
               {
                 "course": 5,
-                "relative_risk": 0.0288
+                "relative_risk": 0.0327
               }
             ],
             "second_chasers": [
               {
                 "course": 1,
-                "relative_multiplier": 1.0847
+                "relative_multiplier": 1.0676
               },
               {
                 "course": 2,
-                "relative_multiplier": 1.1256
+                "relative_multiplier": 1.121
               },
               {
                 "course": 3,
-                "relative_multiplier": 0.9593
+                "relative_multiplier": 0.96
               },
               {
                 "course": 4,
-                "relative_multiplier": 0.9783
+                "relative_multiplier": 0.9814
               },
               {
                 "course": 5,
-                "relative_multiplier": 0.8888
+                "relative_multiplier": 0.8864
               }
             ]
           }
@@ -344600,28 +344617,48 @@
         "local_tide_current_verified": false,
         "relative_wind_verified": false,
         "result_data_used": false,
-        "site_wave_applied": false,
+        "site_wave_applied": true,
         "version": "weather-lab-live-precutoff-v1",
-        "wave_source": "unavailable",
+        "wave_source": "boatrace_official_beforeinfo_wave",
         "weather_is_supplement": true,
         "wind_source": "boatrace_preview"
       },
       "weather_observed": {
         "air_temperature": 12.0,
         "water_temperature": 11.0,
-        "wave_height": 2.0,
+        "wave_height": 3.0,
+        "wave_source": "boatrace_official_beforeinfo_wave",
         "weather_number": 1.0,
         "wind_direction_number": 13.0,
         "wind_speed": 3.0
       },
+      "weather_refresh": {
+        "new_wave_height_cm": 3.0,
+        "old_prediction_preserved": true,
+        "previous_sha256": "fb2c1700c9b38d3a60df5f478dc632f142f4cb3ce59c1be6f4aef8380da57c64",
+        "previous_wave_height_cm": 2.0,
+        "reason": "Fresh verified WEATHER LAB wave arrived before cutoff",
+        "results_used": false,
+        "source": "boatrace_official_beforeinfo_wave"
+      },
       "weather_used": {
         "air_temperature": 12.0,
         "site_observed": true,
+        "site_wave_observed": true,
         "source": "boatrace_preview",
         "source_label": "展示時の場内観測（非公式API経由）",
         "source_note": "発走時の実測ではなく、取得時点の展示観測。風向コードは未検証",
+        "tide_current_integrated": false,
         "water_temperature": 11.0,
-        "wave_height": 2.0,
+        "wave_collected_at_utc": "2026-12-04T05:49:09.138362+00:00",
+        "wave_evidence_quality": "official_pre_cutoff_wave_with_observation_label",
+        "wave_height": 3.0,
+        "wave_observation_label": "9R時点",
+        "wave_observed_at_jst": null,
+        "wave_site_observed": true,
+        "wave_source": "boatrace_official_beforeinfo_wave",
+        "wave_source_captured_at_jst": "2026-12-04T14:49:09.138362+09:00",
+        "wave_source_url": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=10&jcd=11&hd=20261204",
         "weather_number": 1.0,
         "wind_direction_number": 13.0,
         "wind_source": "boatrace_preview",
@@ -618602,20 +618639,20 @@
       }
     }
   ],
-  "forecast_updated_at_utc": "2026-12-04T05:43:39.110519+00:00",
+  "forecast_updated_at_utc": "2026-12-04T05:48:53.680573+00:00",
   "four_leg_exhibition_research": {
-    "captures_in_current_run": 3,
-    "checked_at_utc": "2026-12-04T05:44:07.781033+00:00",
+    "captures_in_current_run": 0,
+    "checked_at_utc": "2026-12-04T05:49:21.618606+00:00",
     "deashi_acceleration_independently_measured": 0,
     "errors": {},
     "event_date": "2026-12-04",
     "evidence_races": 74,
     "ikiasi_acceleration_independently_measured": 0,
-    "new_evidence_versions": 3,
+    "new_evidence_versions": 0,
     "no_results_or_payouts_used": true,
     "no_retroactive_source_fetch": true,
     "normal_exhibition_and_original_required": true,
-    "preserved_evidence_versions": 71,
+    "preserved_evidence_versions": 74,
     "rejected_versions": 0,
     "schema": "boatlabs.four_leg_forward_status.v0.1",
     "six_boat_original_metric_coverage_versions": {
@@ -618652,7 +618689,7 @@
   "numeric_exhibition_coverage": {
     "by_venue": {
       "びわこ": {
-        "actual_ticket_changes": 9,
+        "actual_ticket_changes": 8,
         "baseline_or_unverified": 3,
         "csv_source": 0,
         "listed_races": 12,
@@ -618785,7 +618822,7 @@
     "note": "A score/order change is not a ticket/allocation change. Old frozen snapshots are never labeled input-checked retrospectively.",
     "scope": "immutable latest snapshots; pre-cutoff six-boat eligibility, not source availability",
     "total": {
-      "actual_ticket_changes": 64,
+      "actual_ticket_changes": 63,
       "baseline_or_unverified": 81,
       "csv_source": 0,
       "listed_races": 156,
@@ -618796,16 +618833,15 @@
     }
   },
   "official_pay_info": {
-    "confirmed_forecast_results": 87,
-    "confirmed_refund_races": 1,
-    "confirmed_virtual_refunds": 5000,
-    "needs_review": 0,
-    "newly_confirmed": 1,
+    "confirmed_forecast_results": 86,
+    "confirmed_refund_races": 0,
+    "confirmed_virtual_refunds": 0,
+    "needs_review": 1,
+    "newly_confirmed": 0,
     "pending_on_page": 69,
-    "retrieved_at_utc": "2026-12-04T05:47:24.191049+00:00",
-    "source_status": "OK",
+    "retrieved_at_utc": "2026-12-04T05:49:41.322319+00:00",
     "source_url": "https://www.boatrace.jp/owpc/pc/race/pay?hd=20261204",
-    "verified_on_page": 87
+    "verified_on_page": 86
   },
   "official_results": {
     "2026-12-04|びわこ|1": {
@@ -619581,35 +619617,6 @@
       "virtual_refund": 0,
       "virtual_stake": 50000,
       "virtual_winning_payout": 142800,
-      "weather_comparison": null
-    },
-    "2026-12-04|多摩川|5": {
-      "finish": "3-5-1",
-      "first_second": false,
-      "head_captured": true,
-      "hit": false,
-      "legacy_comparison": null,
-      "payout_per_100": 2190,
-      "recorded_at": "2026-12-04T03:34:07.072063+00:00",
-      "refund_reasons": {},
-      "refund_source_url": "https://www.boatrace.jp/owpc/pc/race/raceresult?rno=5&jcd=05&hd=20261204",
-      "refunded_boats": [
-        4,
-        6
-      ],
-      "snapshot_phase": "exhibition",
-      "snapshot_sha256": "0d1bb42b680aa07a38a83672e80561fb25df1253d57ec1fb9af739835e14ca88",
-      "source": "boatrace_official_pay",
-      "source_url": "https://www.boatrace.jp/owpc/pc/race/pay?hd=20261204",
-      "third_miss": false,
-      "verified": true,
-      "virtual_effective_stake": 45000,
-      "virtual_payout": 5000,
-      "virtual_profit": -45000,
-      "virtual_refund": 5000,
-      "virtual_stake": 50000,
-      "virtual_winning_payout": 0,
-      "void_trifecta": false,
       "weather_comparison": null
     },
     "2026-12-04|多摩川|6": {
@@ -621504,22 +621511,17 @@
       "weather_comparison": null
     }
   },
-  "official_results_updated_at_utc": "2026-12-04T05:47:04.721274+00:00",
-  "original_exhibition_v1_candidate_races": 63,
-  "original_exhibition_v1_formal_races": 63,
+  "original_exhibition_v1_candidate_races": 62,
+  "original_exhibition_v1_formal_races": 62,
   "original_exhibition_v1_policy_shas": [
     "8dbf817daaedcaade6a4ccf09bcb2370c28d2e56d34a7907e695120f316f11c1"
   ],
   "original_exhibition_v1_source": {
-    "attempted": 3,
+    "attempted": 0,
     "capture_mode": "formal_candidate",
-    "captured_race_ids": [
-      "11-10",
-      "2-10",
-      "22-9"
-    ],
-    "captured_six_boat": 3,
-    "eligible_targets": 3,
+    "captured_race_ids": [],
+    "captured_six_boat": 0,
+    "eligible_targets": 0,
     "failures": {},
     "formal_eligibility_requires_same_race_6_names_and_freeze": true,
     "formal_model_eligible": true,
@@ -621532,7 +621534,7 @@
       {
         "source": "https://raw.githubusercontent.com/boatraceopenapi/api/gh-pages/docs/v1/2026/20261204.json",
         "status": "OK",
-        "updated": 3
+        "updated": 0
       },
       {
         "source": "https://boatraceopenapi.github.io/api/v1/2026/20261204.json",
@@ -621552,20 +621554,26 @@
         "updated": 0
       },
       {
+        "race_id": "5-11",
+        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261204&jcd=05&rno=11",
+        "status": "TimeoutError",
+        "updated": 0
+      },
+      {
         "race_id": "24-1",
         "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261204&jcd=24&rno=1",
         "status": "TimeoutError",
         "updated": 0
       },
       {
-        "race_id": "20-1",
-        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261204&jcd=20&rno=1",
+        "race_id": "22-10",
+        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261204&jcd=22&rno=10",
         "status": "TimeoutError",
         "updated": 0
       },
       {
-        "race_id": "12-1",
-        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261204&jcd=12&rno=1",
+        "race_id": "20-1",
+        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261204&jcd=20&rno=1",
         "status": "TimeoutError",
         "updated": 0
       }
@@ -621623,30 +621631,27 @@
       "formal_input": false,
       "status": "NO_TARGET"
     },
-    "remaining": 5,
+    "remaining": 7,
     "remaining_ids": [
+      "5-11",
       "12-1",
       "17-11",
       "18-10",
       "20-1",
+      "22-10",
       "24-1"
     ],
-    "target_count": 8,
+    "target_count": 7,
     "target_ids": [
-      "2-10",
-      "11-10",
+      "5-11",
       "12-1",
       "17-11",
       "18-10",
       "20-1",
-      "22-9",
+      "22-10",
       "24-1"
     ],
-    "updated": [
-      "2-10",
-      "11-10",
-      "22-9"
-    ]
+    "updated": []
   },
   "race_flow_experiment_v1": {
     "activation_date_jst": "2026-11-20",
@@ -621658,23 +621663,23 @@
     "ticket_or_stake_changed_races": 18,
     "untrained": true
   },
-  "result_sync": {
-    "checked_at_utc": "2026-12-04T05:47:04.721274+00:00",
-    "fresh_fetch": true,
-    "needs_review": 0,
-    "verified": 87
+  "settlement_alerts": {
+    "2026-12-04|多摩川|5": {
+      "reason": "返還・異常払戻の確認が必要",
+      "source_url": "https://www.boatrace.jp/owpc/pc/race/pay?hd=20261204",
+      "status": "review"
+    }
   },
-  "settlement_alerts": {},
   "timezone": "Asia/Tokyo",
   "unforecast_races": [],
-  "updated_at_utc": "2026-12-04T05:47:04.721274+00:00",
+  "updated_at_utc": "2026-12-04T05:48:53.680573+00:00",
   "venue_weather": {
     "びわこ": {
       "air_temperature": 13.9,
       "credit": "Weather data by Open-Meteo.com (CC BY 4.0)",
       "forecast_hour_jst": "2026-12-04T15:00+09:00",
       "grid_reference": "会場近隣の概算地点・気象庁MSM/GSM格子予報",
-      "issued_at_utc": "2026-12-04T05:43:44.869406+00:00",
+      "issued_at_utc": "2026-12-04T05:48:59.858127+00:00",
       "precipitation_mm": 0.0,
       "site_observed": false,
       "source": "open-meteo-jma",
@@ -621688,7 +621693,7 @@
       "credit": "Weather data by Open-Meteo.com (CC BY 4.0)",
       "forecast_hour_jst": "2026-12-04T15:00+09:00",
       "grid_reference": "会場近隣の概算地点・気象庁MSM/GSM格子予報",
-      "issued_at_utc": "2026-12-04T05:43:44.869406+00:00",
+      "issued_at_utc": "2026-12-04T05:48:59.858127+00:00",
       "precipitation_mm": 0.0,
       "site_observed": false,
       "source": "open-meteo-jma",
@@ -621702,7 +621707,7 @@
       "credit": "Weather data by Open-Meteo.com (CC BY 4.0)",
       "forecast_hour_jst": "2026-12-04T15:00+09:00",
       "grid_reference": "会場近隣の概算地点・気象庁MSM/GSM格子予報",
-      "issued_at_utc": "2026-12-04T05:43:44.869406+00:00",
+      "issued_at_utc": "2026-12-04T05:48:59.858127+00:00",
       "precipitation_mm": 0.0,
       "site_observed": false,
       "source": "open-meteo-jma",
@@ -621716,7 +621721,7 @@
       "credit": "Weather data by Open-Meteo.com (CC BY 4.0)",
       "forecast_hour_jst": "2026-12-04T15:00+09:00",
       "grid_reference": "会場近隣の概算地点・気象庁MSM/GSM格子予報",
-      "issued_at_utc": "2026-12-04T05:43:44.869406+00:00",
+      "issued_at_utc": "2026-12-04T05:48:59.858127+00:00",
       "precipitation_mm": 0.0,
       "site_observed": false,
       "source": "open-meteo-jma",
@@ -621730,7 +621735,7 @@
       "credit": "Weather data by Open-Meteo.com (CC BY 4.0)",
       "forecast_hour_jst": "2026-12-04T15:00+09:00",
       "grid_reference": "会場近隣の概算地点・気象庁MSM/GSM格子予報",
-      "issued_at_utc": "2026-12-04T05:43:44.869406+00:00",
+      "issued_at_utc": "2026-12-04T05:48:59.858127+00:00",
       "precipitation_mm": 0.0,
       "site_observed": false,
       "source": "open-meteo-jma",
@@ -621744,7 +621749,7 @@
       "credit": "Weather data by Open-Meteo.com (CC BY 4.0)",
       "forecast_hour_jst": "2026-12-04T15:00+09:00",
       "grid_reference": "会場近隣の概算地点・気象庁MSM/GSM格子予報",
-      "issued_at_utc": "2026-12-04T05:43:44.869406+00:00",
+      "issued_at_utc": "2026-12-04T05:48:59.858127+00:00",
       "precipitation_mm": 0.0,
       "site_observed": false,
       "source": "open-meteo-jma",
@@ -621758,7 +621763,7 @@
       "credit": "Weather data by Open-Meteo.com (CC BY 4.0)",
       "forecast_hour_jst": "2026-12-04T15:00+09:00",
       "grid_reference": "会場近隣の概算地点・気象庁MSM/GSM格子予報",
-      "issued_at_utc": "2026-12-04T05:43:44.869406+00:00",
+      "issued_at_utc": "2026-12-04T05:48:59.858127+00:00",
       "precipitation_mm": 0.0,
       "site_observed": false,
       "source": "open-meteo-jma",
@@ -621772,7 +621777,7 @@
       "credit": "Weather data by Open-Meteo.com (CC BY 4.0)",
       "forecast_hour_jst": "2026-12-04T15:00+09:00",
       "grid_reference": "会場近隣の概算地点・気象庁MSM/GSM格子予報",
-      "issued_at_utc": "2026-12-04T05:43:44.869406+00:00",
+      "issued_at_utc": "2026-12-04T05:48:59.858127+00:00",
       "precipitation_mm": 0.0,
       "site_observed": false,
       "source": "open-meteo-jma",
@@ -621786,7 +621791,7 @@
       "credit": "Weather data by Open-Meteo.com (CC BY 4.0)",
       "forecast_hour_jst": "2026-12-04T15:00+09:00",
       "grid_reference": "会場近隣の概算地点・気象庁MSM/GSM格子予報",
-      "issued_at_utc": "2026-12-04T05:43:44.869406+00:00",
+      "issued_at_utc": "2026-12-04T05:48:59.858127+00:00",
       "precipitation_mm": 0.0,
       "site_observed": false,
       "source": "open-meteo-jma",
@@ -621800,7 +621805,7 @@
       "credit": "Weather data by Open-Meteo.com (CC BY 4.0)",
       "forecast_hour_jst": "2026-12-04T15:00+09:00",
       "grid_reference": "会場近隣の概算地点・気象庁MSM/GSM格子予報",
-      "issued_at_utc": "2026-12-04T05:43:44.869406+00:00",
+      "issued_at_utc": "2026-12-04T05:48:59.858127+00:00",
       "precipitation_mm": 0.0,
       "site_observed": false,
       "source": "open-meteo-jma",
@@ -621814,7 +621819,7 @@
       "credit": "Weather data by Open-Meteo.com (CC BY 4.0)",
       "forecast_hour_jst": "2026-12-04T15:00+09:00",
       "grid_reference": "会場近隣の概算地点・気象庁MSM/GSM格子予報",
-      "issued_at_utc": "2026-12-04T05:43:44.869406+00:00",
+      "issued_at_utc": "2026-12-04T05:48:59.858127+00:00",
       "precipitation_mm": 0.0,
       "site_observed": false,
       "source": "open-meteo-jma",
@@ -621828,7 +621833,7 @@
       "credit": "Weather data by Open-Meteo.com (CC BY 4.0)",
       "forecast_hour_jst": "2026-12-04T15:00+09:00",
       "grid_reference": "会場近隣の概算地点・気象庁MSM/GSM格子予報",
-      "issued_at_utc": "2026-12-04T05:43:44.869406+00:00",
+      "issued_at_utc": "2026-12-04T05:48:59.858127+00:00",
       "precipitation_mm": 0.0,
       "site_observed": false,
       "source": "open-meteo-jma",
@@ -621842,7 +621847,7 @@
       "credit": "Weather data by Open-Meteo.com (CC BY 4.0)",
       "forecast_hour_jst": "2026-12-04T15:00+09:00",
       "grid_reference": "会場近隣の概算地点・気象庁MSM/GSM格子予報",
-      "issued_at_utc": "2026-12-04T05:43:44.869406+00:00",
+      "issued_at_utc": "2026-12-04T05:48:59.858127+00:00",
       "precipitation_mm": 0.0,
       "site_observed": false,
       "source": "open-meteo-jma",
@@ -621868,20 +621873,20 @@
   "weather_fixed_race_count": 156,
   "weather_lab_bridge": {
     "all_sources_are_prediction_inputs_not_observed_race_outcomes": true,
-    "collection_completed_at_utc": "2026-12-04T05:43:54.266535+00:00",
+    "collection_completed_at_utc": "2026-12-04T05:49:09.139343+00:00",
     "errors": {},
     "formal_jma_wind_races": 81,
-    "formal_wave_applied_races": 63,
+    "formal_wave_applied_races": 64,
     "grid_fallback_venues": 0,
     "jma_grid_venues": 13,
-    "new_weather_revisions": 0,
-    "official_wave_snapshots_collected": 3,
+    "new_weather_revisions": 1,
+    "official_wave_snapshots_collected": 1,
     "onsite_wave_provider": "not_published_or_missing",
     "onsite_wave_snapshots_collected": 0,
     "status": "ok",
     "tide_current_applied": false
   },
-  "weather_lab_site_wave_applied_race_count": 63,
+  "weather_lab_site_wave_applied_race_count": 64,
   "weather_source_note": "場内実測は展示時だけ。周辺値はOpen-Meteo近隣気象予報で実測ではない。",
   "weather_venue_count": 13
 }

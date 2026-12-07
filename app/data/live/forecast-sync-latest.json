@@ -1,17 +1,17 @@
 {
-  "captured_at_utc": "2026-12-07T05:01:00.676887+00:00",
-  "completed_at_utc": "2026-12-07T05:02:27.379353+00:00",
+  "captured_at_utc": "2026-12-07T05:06:51.103361+00:00",
+  "completed_at_utc": "2026-12-07T05:08:17.461607+00:00",
   "event_date": "2026-12-07",
   "exhibition_similarity_audit": {
-    "different_model_baseline_pairs": 51,
-    "formal_exhibition_races": 51,
-    "formal_venue_original_v1_overlay_races": 40,
+    "different_model_baseline_pairs": 53,
+    "formal_exhibition_races": 53,
+    "formal_venue_original_v1_overlay_races": 41,
     "learned_primary_feature_contract": "conditional-choice-v1 and independently versioned original-exhibition venue profile",
     "learned_primary_uses_original_turn_lap_straight_features": false,
-    "matched_six_boat_exhibition": 51,
+    "matched_six_boat_exhibition": 53,
     "note": "Identical tickets may be valid. Pre/post differences combine all changed before-race inputs, not just exhibition. The learned primary currently uses exhibition_time and exhibition_st, not original turn/lap/straight metrics. No postrace data used.",
     "original_v1_different_policy_baseline_pairs": 0,
-    "original_v1_formal_overlay_races": 40,
+    "original_v1_formal_overlay_races": 41,
     "same_model_baseline_pairs": 0,
     "same_model_different_tickets_or_stakes": 0,
     "same_model_identical_first_head": 0,
@@ -26,25 +26,29 @@
     "same_time_learned_ablation_ticket_changes": 0,
     "sampled_frozen_pairs": [],
     "schema": "boatlabs.exhibition_similarity_audit.v1",
-    "six_boat_lap_metric_available": 40,
-    "six_boat_straight_metric_available": 33,
-    "six_boat_turn_metric_available": 40,
-    "with_baseline_snapshot": 51
+    "six_boat_lap_metric_available": 41,
+    "six_boat_straight_metric_available": 34,
+    "six_boat_turn_metric_available": 41,
+    "with_baseline_snapshot": 53
   },
-  "final_exhibition_verified_races": 51,
+  "final_exhibition_verified_races": 53,
   "forecast_races": 120,
   "listed_races": 120,
-  "original_exhibition_v1_formal_races": 40,
+  "original_exhibition_v1_formal_races": 41,
   "original_exhibition_v1_policy_shas": [
     "8dbf817daaedcaade6a4ccf09bcb2370c28d2e56d34a7907e695120f316f11c1"
   ],
   "original_exhibition_v1_source": {
-    "attempted": 0,
+    "attempted": 2,
     "capture_mode": "formal_candidate",
-    "captured_race_ids": [],
-    "captured_six_boat": 0,
-    "eligible_targets": 0,
-    "failures": {},
+    "captured_race_ids": [
+      "8-9"
+    ],
+    "captured_six_boat": 1,
+    "eligible_targets": 2,
+    "failures": {
+      "22-8": "ValueError:ValueError:could not convert string to float: '--.--'; UnicodeDecodeError:'cp932' codec can't decode byte 0x9a in position 41: illegal multibyte"
+    },
     "formal_eligibility_requires_same_race_6_names_and_freeze": true,
     "formal_model_eligible": true,
     "historical_results_used": false,
@@ -61,18 +65,6 @@
       {
         "source": "https://boatraceopenapi.github.io/api/v1/2026/20261207.json",
         "status": "OK",
-        "updated": 0
-      },
-      {
-        "race_id": "22-8",
-        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261207&jcd=22&rno=8",
-        "status": "TimeoutError",
-        "updated": 0
-      },
-      {
-        "race_id": "8-9",
-        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261207&jcd=08&rno=9",
-        "status": "TimeoutError",
         "updated": 0
       },
       {
@@ -110,21 +102,17 @@
       "formal_input": false,
       "status": "NO_TARGET"
     },
-    "remaining": 5,
+    "remaining": 3,
     "remaining_ids": [
-      "8-9",
       "10-12",
       "11-9",
-      "17-10",
-      "22-8"
+      "17-10"
     ],
-    "target_count": 5,
+    "target_count": 3,
     "target_ids": [
-      "8-9",
       "10-12",
       "11-9",
-      "17-10",
-      "22-8"
+      "17-10"
     ],
     "updated": []
   },

@@ -1,14 +1,62 @@
 {
   "schema": "weather_lab.official_openapi_pre_cutoff_diff.v1",
   "event_date": "2026-12-11",
-  "collected_at_utc": "2026-12-10T15:16:25.384127+00:00",
-  "source_input_retrieved_at_utc": "2026-12-10T15:16:25.243974+00:00",
+  "collected_at_utc": "2026-12-11T10:52:16.740441+00:00",
+  "source_input_retrieved_at_utc": "2026-12-11T10:52:07.524339+00:00",
   "openapi_source": "https://boatraceopenapi.github.io/api/v1/2026/20261211.json",
-  "record_count": 0,
-  "status_counts": {},
-  "records": [],
+  "record_count": 2,
+  "status_counts": {
+    "OFFICIAL_TIMING_NOT_VERIFIED": 1,
+    "OFFICIAL_FETCH_FAILED": 1
+  },
+  "records": [
+    {
+      "venue_code": "20",
+      "race": 11,
+      "cutoff_at_jst": "2026-12-11T19:58:00+09:00",
+      "lead_minutes_at_selection": 5.87,
+      "openapi_preview": {
+        "wind_speed": 1.0,
+        "wind_direction_number": 2,
+        "wave_height": 1.0
+      },
+      "official_url": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=11&jcd=20&hd=20261211",
+      "official": {
+        "status": "OBSERVATION_CLOCK_UNKNOWN",
+        "values": {
+          "wind_speed": 1.0,
+          "wind_direction_number": 2,
+          "wave_height": 1.0
+        },
+        "observation_label": "10R時点",
+        "observed_at_jst": null,
+        "captured_at_utc": "2026-12-11T10:52:15.977200+00:00",
+        "source_block_sha256": "ce3ac02e08f7dd89f1d1628f95ea349e75934f9d0de81e53589c3edb90469b6a",
+        "source_kind": "official_beforeinfo_weather_panel"
+      },
+      "differences": {},
+      "status": "OFFICIAL_TIMING_NOT_VERIFIED"
+    },
+    {
+      "venue_code": "19",
+      "race": 11,
+      "cutoff_at_jst": "2026-12-11T20:07:00+09:00",
+      "lead_minutes_at_selection": 14.87,
+      "openapi_preview": {
+        "wind_speed": 1.0,
+        "wind_direction_number": 3,
+        "wave_height": 1.0
+      },
+      "official_url": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=11&jcd=19&hd=20261211",
+      "status": "OFFICIAL_FETCH_FAILED",
+      "official": {
+        "status": "FETCH_FAILED",
+        "error_type": "TimeoutError"
+      },
+      "differences": {}
+    }
+  ],
   "no_formal_bet_or_model_changes": true,
   "data_quality_note": "Official beforeinfo may show earlier-race weather; matching values do not prove the same observation instant.",
-  "openapi_fetch_status": "unavailable",
-  "openapi_error_type": "HTTPError"
+  "openapi_fetch_status": "ok"
 }

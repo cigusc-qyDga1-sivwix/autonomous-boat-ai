@@ -22,7 +22,7 @@ concurrency:
 jobs:
   train:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       OPENBLAS_NUM_THREADS: '1'
     steps:
@@ -42,22 +42,32 @@ jobs:
         run: |
           python -m scripts.freeze_statistical_shadow
           python -m scripts.audit_statistical_shadow
+      - name: Preserve training and audit artifacts before publishing
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boat-statistical-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            app/data/statistical/
+            app/data/experiments/statistical-*.json
+          retention-days: 14
+          if-no-files-found: warn
       - name: Save model artifacts without replacing forecast ledgers
         shell: bash
         run: |
           set -euo pipefail
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git config user.name 'github-actions[bot]'
-          for attempt in 1 2 3; do
-            git add app/data/statistical/ app/data/experiments/statistical-*.json
-            if git diff --cached --quiet; then break; fi
-            git commit -m 'data: learned statistical model and prospective comparisons'
-            if git push origin HEAD:main; then break; fi
-            if [ "$attempt" = 3 ]; then exit 1; fi
+          git add app/data/statistical/ app/data/experiments/statistical-*.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'data: learned statistical model and prospective comparisons'
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then exit 0; fi
+            if [ "$attempt" = 5 ]; then exit 1; fi
             git fetch origin main
-            git reset --hard origin/main
-            python -m scripts.train_statistical
-            python -m scripts.third_place_pilot
-            python -m scripts.freeze_statistical_shadow
-            python -m scripts.audit_statistical_shadow
+            if ! git rebase origin/main; then
+              git rebase --abort
+              echo "Conflicting upstream changes; preserved artifact requires review."
+              exit 1
+            fi
           done

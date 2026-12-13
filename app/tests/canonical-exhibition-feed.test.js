@@ -67,6 +67,30 @@ async function run(){
   ...latest.forecast_races[1],phase:'baseline'}]}});
  assert.equal((await feed.check({current,fetcher:lag.fetcher})).state,'not_ready',
    'CDN mismatch must not adopt data as fresh');
+ // Results can advance on Pages while its forecast stays stale. Conversely, a
+ // fresh generic clock and matching count do not prove the raw forecast is new.
+ const mixedCurrent={...current,forecast_updated_at_utc:'2026-11-07T02:02:01Z',
+  updated_at_utc:'2026-11-07T02:12:00Z'};
+ const mixedLatest={...latest,forecast_updated_at_utc:latest.updated_at_utc};
+ const mixed=transport({l:mixedLatest});
+ assert.equal((await feed.check({current:mixedCurrent,fetcher:mixed.fetcher})).state,'newer',
+   'a recent result must not hide a newer canonical forecast');
+ const staleWithFreshResults=transport({l:{...mixedLatest,
+  forecast_updated_at_utc:'2026-11-07T02:05:00Z',updated_at_utc:'2026-11-07T02:12:00Z'}});
+ assert.equal((await feed.check({current:mixedCurrent,fetcher:staleWithFreshResults.fetcher})).state,'not_ready');
+ const key1='2026-11-07|多摩川|1', key2='2026-11-07|住之江|2';
+ const held={...mixedCurrent,official_results:{
+  [key1]:{snapshot_sha256:'s1'},[key2]:{snapshot_sha256:'stale'}}};
+ const candidate={...mixedLatest,forecast_races:[
+  {...mixedLatest.forecast_races[0],sha256:'s1'},
+  {...mixedLatest.forecast_races[1],sha256:'s2'}]};
+ const adopted=feed.prepareLiveUpdate(held,candidate);
+ assert.equal(adopted.forecast_updated_at_utc,candidate.forecast_updated_at_utc);
+ assert.equal(adopted.updated_at_utc,held.updated_at_utc);
+ assert.deepEqual(Object.keys(adopted.official_results),[key1]);
+ assert.equal(held.official_results[key2].snapshot_sha256,'stale','caller data immutable');
+ assert.equal(feed.prepareLiveUpdate(adopted,{...held,updated_at_utc:'2026-11-07T02:13:00Z'}),null,
+  'new Pages results cannot roll back the last saved forecast');
  const badTime=transport({l:{...latest,updated_at_utc:'2026-11-07T02:05:00Z'}});
  assert.equal((await feed.check({current,fetcher:badTime.fetcher})).state,'not_ready');
  const unavailable=transport({failManifest:true});
@@ -88,7 +112,7 @@ async function run(){
  assert.match(sourceApp,/case 'refresh-exhibition':void manualRefreshExhibition\(\);break;/);
  assert.match(sourceApp,/if\(incoming.event_date<data.event_date\)return/);
  assert.match(audit,/data-action="refresh-exhibition"/);
- assert.match(index,/canonical-exhibition-feed\.js\?v=20261107-main-source-v1/);
+ assert.match(index,/canonical-exhibition-feed\.js\?v=20261213-separate-forecast-clock-v2/);
  assert.ok(index.indexOf('canonical-exhibition-feed.js')<index.indexOf('app.js'));
  const swVersion=sw.match(/boat-lab-static-v(\d+)/);
  assert.ok(swVersion && Number(swVersion[1])>=69,'PWA cache version must not roll back');
@@ -96,3 +120,4 @@ async function run(){
  console.log('Canonical exhibition: newer upstream, stale Pages, mismatch, offline, checksum-freeze guard PASS');
 }
 run().catch(e=>{console.error(e);process.exitCode=1});
+

@@ -1243,12 +1243,16 @@
     return incoming;
   }
   function liveEvidenceRevision(value) {
-    return JSON.stringify([value?.event_date,value?.updated_at_utc,
+    return JSON.stringify([value?.event_date,value?.updated_at_utc,value?.forecast_updated_at_utc,
       value?.official_pay_info,value?.result_sync,
       value?.official_results,value?.settlement_alerts]);
   }
   function acceptLiveData(incoming) {
     if(data&&incoming.event_date<data.event_date)return false;
+    if(window.BoatCanonicalExhibitionFeed?.prepareLiveUpdate){
+      incoming=window.BoatCanonicalExhibitionFeed.prepareLiveUpdate(data,incoming);
+      if(!incoming)return false;
+    }
     if(data&&incoming.event_date===data.event_date&&lastLiveUpdate&&incoming.updated_at_utc &&
        incoming.updated_at_utc<lastLiveUpdate)return false;
     const previous=liveEvidenceRevision(data);
@@ -1433,7 +1437,7 @@
       if(!Number.isFinite(t))return;
       if(!lastExhibitionHeartbeat){
         lastExhibitionHeartbeat=h.collected_at_utc;
-        if(t>Date.parse(lastLiveUpdate||0))await reloadLiveIfNew();
+        if(t>Date.parse(data?.forecast_updated_at_utc||lastLiveUpdate||0))await reloadLiveIfNew();
         return;
       }
       if(t>Date.parse(lastExhibitionHeartbeat)){

@@ -73,3 +73,49 @@ def test_bad_clock_and_day_cannot_report_a_fresh_capture():
     client=ClientFixture({})
     assert not check(client,'2026-11-02',6,now,500)[0]
     assert client.dispatched==[]
+
+
+def test_stranded_first_dispatch_releases_guard_only_with_zero_job_proof():
+    # The Dec 11 queued record continued to block recovery on Dec 13,
+    # including after a newer, real collector completed.
+    now = datetime.fromisoformat('2026-12-13T03:30:00+00:00')
+    stamp = '2026-12-10T22:42:47Z'
+    old = dict(id=48665127646, path=FORECAST, head_branch='main',
+               status='queued', event='workflow_dispatch', run_attempt=1,
+               created_at=stamp, updated_at=stamp)
+
+    class QueueFixture(ClientFixture):
+        def __init__(self, runs, jobs):
+            super().__init__({}, runs)
+            self.jobs = jobs
+            self.job_reads = []
+        def request(self, url):
+            if '/actions/runs/' in url:
+                self.job_reads.append(url)
+                if isinstance(self.jobs, Exception):
+                    raise self.jobs
+                return self.jobs
+            return super().request(url)
+
+    zero_jobs = dict(total_count=0, jobs=[])
+    client = QueueFixture([old], zero_jobs)
+    dispatch, report = check(client, '2026-12-13', 6, now, 500)
+    assert dispatch and client.dispatched == [FORECAST]
+    assert report['stranded_jobless_queue_ids'] == [old['id']]
+    assert client.job_reads == [client.api + '/actions/runs/48665127646/jobs?per_page=1']
+
+    for unsafe in [dict(total_count=1, jobs=[{}]), dict(jobs=[]), TimeoutError()]:
+        client = QueueFixture([old], unsafe)
+        assert not check(client, '2026-12-13', 6, now, 500)[0]
+        assert not client.dispatched
+
+    for active in [
+        {**old, 'status': 'in_progress'},
+        {**old, 'updated_at': '2026-12-13T03:29:00Z'},
+        {**old, 'run_attempt': 2},
+        {**old, 'id': 49025850953, 'created_at': '2026-12-13T03:29:50Z',
+         'updated_at': '2026-12-13T03:29:50Z'},
+    ]:
+        client = QueueFixture([old, active], zero_jobs)
+        assert not check(client, '2026-12-13', 6, now, 500)[0]
+        assert not client.dispatched

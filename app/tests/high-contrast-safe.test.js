@@ -12,7 +12,9 @@ assert.match(index,/href="\.\/high-contrast-safe\.css\?v=20261116-accessibility-
 assert.ok(index.indexOf('high-contrast-safe.css')>index.indexOf('ios-status-bar.css'));
 assert.ok(index.indexOf('high-contrast-safe.css')>index.indexOf('rough-race-signal.css'));
 assert.doesNotMatch(index,/midnight-racing\.css/);
-assert.match(sw,/boat-lab-static-v85/);
+const cacheVersion = /const CACHE='boat-lab-static-v(\d+)';/.exec(sw);
+assert.ok(cacheVersion && Number(cacheVersion[1]) >= 85,
+  'PWA cache must not roll back the high-contrast release');
 assert.match(sw,/'\.\/high-contrast-safe\.css'/);
 assert.match(app,/serviceWorker\.register\('\.\/service-worker\.js',\{updateViaCache:'none'\}\)/);
 assert.match(app,/\.then\(reg=>reg\.update\(\)\)/);

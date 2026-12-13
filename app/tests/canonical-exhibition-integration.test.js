@@ -19,8 +19,11 @@ if(!raw.forecast_races.some(r=>r.phase==='exhibition')){
  prototype.entry_exhibition_gate={...(prototype.entry_exhibition_gate||{}),final_eligible:true};
  prototype.exhibition_input_check={verified_before_freeze:true};
 }
+raw.forecast_updated_at_utc=raw.forecast_updated_at_utc||raw.updated_at_utc;
 const old=deep(raw);
-old.updated_at_utc=new Date(Date.parse(raw.updated_at_utc)-6*60000).toISOString();
+old.forecast_updated_at_utc=new Date(Date.parse(raw.forecast_updated_at_utc)-6*60000).toISOString();
+// Pages has older picks but official results published after the new forecast.
+old.updated_at_utc=new Date(Date.parse(raw.updated_at_utc)+6*60000).toISOString();
 const exhibit=old.forecast_races.find(r=>r.phase==='exhibition');
 assert.ok(exhibit,'synthetic or observed test exhibition fixture must exist');
 exhibit.phase='baseline';
@@ -29,7 +32,7 @@ const manifest={
  schema:'boatlabs.forecast_capture.v1',status:'completed',
  event_date:raw.event_date,forecast_races:raw.forecast_races.length,
  final_exhibition_verified_races:verified,
- captured_at_utc:raw.updated_at_utc,
+ captured_at_utc:raw.forecast_updated_at_utc,
  completed_at_utc:new Date(Date.parse(raw.updated_at_utc)+3000).toISOString()
 };
 const calls=[],listeners={},intervals=[];
@@ -74,8 +77,9 @@ vm.runInContext(fs.readFileSync('app/app.js','utf8'),ctx);
 async function main(){
  await new Promise(resolve=>setTimeout(resolve,160));
  const installed=window.BoatLab.getData();
- assert.equal(installed.updated_at_utc,raw.updated_at_utc,
+ assert.equal(installed.forecast_updated_at_utc,raw.forecast_updated_at_utc,
   'auto sync should adopt newer GitHub main while Pages still serves old');
+ assert.equal(installed.updated_at_utc,old.updated_at_utc,'newer result clock is preserved');
  assert.equal(installed.forecast_races.filter(r=>r.phase==='exhibition').length,verified);
  assert.equal(window.BoatCanonicalExhibitionFeed.status().lastStatus,'newer');
  assert.ok(calls.some(x=>x.url.includes('raw.githubusercontent.com')));
@@ -87,7 +91,7 @@ async function main(){
    {dataset:{action:'refresh-exhibition'}}:null
  }});
  await new Promise(resolve=>setTimeout(resolve,120));
- assert.equal(window.BoatLab.getData().updated_at_utc,raw.updated_at_utc,
+ assert.equal(window.BoatLab.getData().forecast_updated_at_utc,raw.forecast_updated_at_utc,
   'manual Pages refresh must not roll back more recent canonical forecasts');
  assert.equal(JSON.stringify(window.BoatLab.getData().forecast_races),immutable,
   'once published, historical official tickets stay bit-for-bit identical');

@@ -27,6 +27,8 @@ const cssLink = html.indexOf('href="./ios-status-bar.css?v=20261113-dark-top-v2"
 const premiumLink = html.indexOf('href="./premium-ui.css?');
 assert.ok(cssLink > premiumLink && premiumLink >= 0,
   'iPhone dark header rules must override the premium sticky topbar');
-assert.match(sw, /boat-lab-static-v85/);
+const cacheVersion = /const CACHE='boat-lab-static-v(\d+)';/.exec(sw);
+assert.ok(cacheVersion && Number(cacheVersion[1]) >= 85,
+  'iPhone PWA cache version must not roll back');
 assert.match(sw, /'\.\/ios-status-bar\.css'/);
 console.log('iPhone PWA dark status-bar contrast contract: PASS');

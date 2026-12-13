@@ -12,6 +12,7 @@ else:
     from official_results_watchdog import Client, FORECAST, active_target
 
 JST = ZoneInfo('Asia/Tokyo')
+STALLED_QUEUE_SECONDS = 48 * 60 * 60
 TARGET = '.github/workflows/boat-lab-auto.yml'
 
 def should_dispatch(age_seconds, active, since_dispatch):
@@ -39,11 +40,47 @@ def captured_at(doc, day, now):
         return None
 
 
+def forecast_queue_state(client, runs, now):
+    """A long-dead queue record is not proof that collection is running.
+
+    Fail closed on any active run other than a first, untouched dispatch
+    queued for 48h+ with an independently verified empty jobs list.
+    Never cancel a run here; the collector retains GitHub concurrency and
+    its own current-date/pre-cutoff write guards.
+    """
+    active = False
+    stranded = []
+    for run in runs:
+        if not active_target([run], FORECAST):
+            continue
+        rid = run.get('id')
+        if (run.get('status') != 'queued' or run.get('event') != 'workflow_dispatch'
+                or run.get('run_attempt') != 1 or type(rid) is not int or rid <= 0
+                or not run.get('created_at')
+                or run.get('updated_at') != run.get('created_at')):
+            active = True
+            continue
+        try:
+            created = datetime.fromisoformat(run['created_at'].replace('Z', '+00:00'))
+            if created.tzinfo is None or (now-created).total_seconds() < STALLED_QUEUE_SECONDS:
+                active = True
+                continue
+            jobs = client.request(client.api + f'/actions/runs/{rid}/jobs?per_page=1')
+            if jobs.get('total_count') == 0 and jobs.get('jobs') == []:
+                stranded.append(rid)
+                continue
+        except Exception:
+            # Unavailable job evidence must never permit duplicate work.
+            pass
+        active = True
+    return active, stranded
+
+
 def check(client, day, start_hour, now, since_dispatch):
     if target_window(now, day, start_hour) != 'open':
         return False, {'date': day, 'window': target_window(now, day, start_hour)}
     runs = client.request(client.api + '/actions/workflows/boat-lab-auto.yml/runs?branch=main&per_page=30')['workflow_runs']
-    active = active_target(runs, FORECAST)
+    active, stranded = forecast_queue_state(client, runs, now)
     doc = None
     try:
         item = client.content('app/data/live/forecast-sync-latest.json')
@@ -60,6 +97,7 @@ def check(client, day, start_hour, now, since_dispatch):
         'checked_at_utc': now.isoformat(), 'date': day,
         'forecast_capture_age_seconds': round(age) if stamp else None,
         'collector_active': active, 'dispatched': dispatch,
+        'stranded_jobless_queue_ids': stranded,
         'freshness_source': 'forecast_capture_only_not_result_or_audit_updates',
     }
 

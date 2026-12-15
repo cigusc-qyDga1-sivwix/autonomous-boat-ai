@@ -101103,6 +101103,490 @@
       "record_sha256": "b9945a39fb94de58c0b72ea1eb531d24664f4e78fbd752b78f3ab6cb068659d0"
     },
     {
+      "id": "丸亀|5|exhibition",
+      "date": "2026-12-15",
+      "venue": "丸亀",
+      "race": 5,
+      "phase": "exhibition",
+      "cutoff_jst": "17:00",
+      "created_at_utc": "2026-12-15T07:55:54.167Z",
+      "original_fixed_sha256": "fe9dc858d023d948bd0b2840ccbb29fe74dce331c18e80e4abf3dcc02c64fd37",
+      "source_updated_at_utc": "2026-12-15T07:55:28.990758+00:00",
+      "minutes_before_cutoff": 4.1,
+      "source_frozen_at_utc": "2026-12-15T07:55:35.818433+00:00",
+      "is_forward_fixed": true,
+      "virtual_budget_per_model_yen": 50000,
+      "input_quality": {
+        "exhibition_confirmed_in_original": true,
+        "source_age_minutes": 0.4,
+        "scope": "pre-cutoff original racer snapshot only; no outcomes/payouts or later exhibitions",
+        "entry_confirmed_exhibition": true,
+        "note": "Exhibition course observed in pre-cutoff source",
+        "start_exhibition_is_not_race_st": true
+      },
+      "v06_control": {
+        "model": "tactical-six-boat-coupling-v0.6-untrained",
+        "bets": [
+          {
+            "combination": "1-3-2",
+            "virtual_yen": 6000,
+            "head_course": 1,
+            "conditional_reason": "1コース 最短先マイを守る（仮説） → 2コースが2着を確保 → 3コースが3着に残存",
+            "relative_score": 0.042587
+          },
+          {
+            "combination": "2-3-1",
+            "virtual_yen": 6000,
+            "head_course": 3,
+            "conditional_reason": "3コース まくり差し・差し場探索（仮説） → 2コースが2着を確保 → 1コースが3着に残存",
+            "relative_score": 0.041836
+          },
+          {
+            "combination": "1-2-3",
+            "virtual_yen": 5000,
+            "head_course": 1,
+            "conditional_reason": "1コース 最短先マイを守る（仮説） → 3コースが2着を確保 → 2コースが3着に残存",
+            "relative_score": 0.036818
+          },
+          {
+            "combination": "3-2-1",
+            "virtual_yen": 5000,
+            "head_course": 2,
+            "conditional_reason": "2コース 差し・まくり両にらみ（仮説） → 3コースが2着を確保 → 1コースが3着に残存",
+            "relative_score": 0.029727
+          },
+          {
+            "combination": "1-3-4",
+            "virtual_yen": 4000,
+            "head_course": 1,
+            "conditional_reason": "1コース 最短先マイを守る（仮説） → 2コースが2着を確保 → 4コースが3着に残存",
+            "relative_score": 0.02966
+          },
+          {
+            "combination": "1-2-4",
+            "virtual_yen": 4000,
+            "head_course": 1,
+            "conditional_reason": "1コース 最短先マイを守る（仮説） → 3コースが2着を確保 → 4コースが3着に残存",
+            "relative_score": 0.027938
+          },
+          {
+            "combination": "3-2-4",
+            "virtual_yen": 4000,
+            "head_course": 2,
+            "conditional_reason": "2コース 差し・まくり両にらみ（仮説） → 3コースが2着を確保 → 4コースが3着に残存",
+            "relative_score": 0.027606
+          },
+          {
+            "combination": "3-1-2",
+            "virtual_yen": 4000,
+            "head_course": 2,
+            "conditional_reason": "2コース 差し・まくり両にらみ（仮説） → 1コースが2着を確保 → 3コースが3着に残存",
+            "relative_score": 0.027325
+          },
+          {
+            "combination": "2-3-4",
+            "virtual_yen": 4000,
+            "head_course": 3,
+            "conditional_reason": "3コース まくり差し・差し場探索（仮説） → 2コースが2着を確保 → 4コースが3着に残存",
+            "relative_score": 0.026181
+          },
+          {
+            "combination": "2-1-3",
+            "virtual_yen": 4000,
+            "head_course": 3,
+            "conditional_reason": "3コース まくり差し・差し場探索（仮説） → 1コースが2着を確保 → 2コースが3着に残存",
+            "relative_score": 0.02447
+          },
+          {
+            "combination": "2-4-3",
+            "virtual_yen": 4000,
+            "head_course": 3,
+            "conditional_reason": "3コース まくり差し・差し場探索（仮説） → 4コースが2着を確保 → 2コースが3着に残存",
+            "relative_score": 0.022622
+          }
+        ],
+        "interaction_graph": [
+          {
+            "head_course": 1,
+            "head_lane": 1,
+            "tactic": "最短先マイを守る",
+            "pressure": 0,
+            "follower_course": 2,
+            "follower_lane": 3,
+            "follower_readiness": 0.9976,
+            "inside": []
+          },
+          {
+            "head_course": 2,
+            "head_lane": 3,
+            "tactic": "差し・まくり両にらみ",
+            "pressure": 0.5594,
+            "follower_course": 3,
+            "follower_lane": 2,
+            "follower_readiness": 0.7428,
+            "inside": [
+              {
+                "course": 1,
+                "lane": 1,
+                "risk": 0.4706
+              }
+            ]
+          },
+          {
+            "head_course": 3,
+            "head_lane": 2,
+            "tactic": "まくり差し・差し場探索",
+            "pressure": 0.0182,
+            "follower_course": 4,
+            "follower_lane": 4,
+            "follower_readiness": 0.5679,
+            "inside": [
+              {
+                "course": 1,
+                "lane": 1,
+                "risk": 0.0155
+              },
+              {
+                "course": 2,
+                "lane": 3,
+                "risk": 0.012
+              }
+            ]
+          },
+          {
+            "head_course": 4,
+            "head_lane": 4,
+            "tactic": "外の残存・攻め待ち",
+            "pressure": 0,
+            "follower_course": 5,
+            "follower_lane": 5,
+            "follower_readiness": 0.7024,
+            "inside": [
+              {
+                "course": 1,
+                "lane": 1,
+                "risk": 0
+              },
+              {
+                "course": 2,
+                "lane": 3,
+                "risk": 0
+              },
+              {
+                "course": 3,
+                "lane": 2,
+                "risk": 0
+              }
+            ]
+          },
+          {
+            "head_course": 5,
+            "head_lane": 5,
+            "tactic": "外の残存・攻め待ち",
+            "pressure": 0,
+            "follower_course": 6,
+            "follower_lane": 6,
+            "follower_readiness": 0.5026,
+            "inside": [
+              {
+                "course": 1,
+                "lane": 1,
+                "risk": 0
+              },
+              {
+                "course": 2,
+                "lane": 3,
+                "risk": 0
+              },
+              {
+                "course": 3,
+                "lane": 2,
+                "risk": 0
+              },
+              {
+                "course": 4,
+                "lane": 4,
+                "risk": 0
+              }
+            ]
+          },
+          {
+            "head_course": 6,
+            "head_lane": 6,
+            "tactic": "外の残存・攻め待ち",
+            "pressure": 0,
+            "follower_course": null,
+            "follower_lane": null,
+            "follower_readiness": 0,
+            "inside": [
+              {
+                "course": 1,
+                "lane": 1,
+                "risk": 0
+              },
+              {
+                "course": 2,
+                "lane": 3,
+                "risk": 0
+              },
+              {
+                "course": 3,
+                "lane": 2,
+                "risk": 0
+              },
+              {
+                "course": 4,
+                "lane": 4,
+                "risk": 0
+              },
+              {
+                "course": 5,
+                "lane": 5,
+                "risk": 0
+              }
+            ]
+          }
+        ],
+        "relative_scores_uncalibrated": true
+      },
+      "v07_start_gap": {
+        "model": "tactical-outside-start-gap-v0.7-untrained",
+        "bets": [
+          {
+            "combination": "1-3-2",
+            "virtual_yen": 6000,
+            "head_course": 1,
+            "relative_score": 0.03731,
+            "conditional_reason": "1コース 最短先マイを守る（ST差の仮説） → 2コース2着 → 3コース3着"
+          },
+          {
+            "combination": "2-3-1",
+            "virtual_yen": 6000,
+            "head_course": 3,
+            "relative_score": 0.03718,
+            "conditional_reason": "3コース まくり差し・差し場探索（ST差の仮説） → 2コース2着 → 1コース3着"
+          },
+          {
+            "combination": "1-2-3",
+            "virtual_yen": 5000,
+            "head_course": 1,
+            "relative_score": 0.032255,
+            "conditional_reason": "1コース 最短先マイを守る（ST差の仮説） → 3コース2着 → 2コース3着"
+          },
+          {
+            "combination": "3-2-1",
+            "virtual_yen": 5000,
+            "head_course": 2,
+            "relative_score": 0.027068,
+            "conditional_reason": "2コース 差し・まくり両にらみ（ST差の仮説） → 3コース2着 → 1コース3着"
+          },
+          {
+            "combination": "1-3-4",
+            "virtual_yen": 4000,
+            "head_course": 1,
+            "relative_score": 0.025984,
+            "conditional_reason": "1コース 最短先マイを守る（ST差の仮説） → 2コース2着 → 4コース3着"
+          },
+          {
+            "combination": "3-2-4",
+            "virtual_yen": 4000,
+            "head_course": 2,
+            "relative_score": 0.025137,
+            "conditional_reason": "2コース 差し・まくり両にらみ（ST差の仮説） → 3コース2着 → 4コース3着"
+          },
+          {
+            "combination": "3-1-2",
+            "virtual_yen": 4000,
+            "head_course": 2,
+            "relative_score": 0.024882,
+            "conditional_reason": "2コース 差し・まくり両にらみ（ST差の仮説） → 1コース2着 → 3コース3着"
+          },
+          {
+            "combination": "1-2-4",
+            "virtual_yen": 4000,
+            "head_course": 1,
+            "relative_score": 0.024475,
+            "conditional_reason": "1コース 最短先マイを守る（ST差の仮説） → 3コース2着 → 4コース3着"
+          },
+          {
+            "combination": "2-3-4",
+            "virtual_yen": 4000,
+            "head_course": 3,
+            "relative_score": 0.023267,
+            "conditional_reason": "3コース まくり差し・差し場探索（ST差の仮説） → 2コース2着 → 4コース3着"
+          },
+          {
+            "combination": "2-5-3",
+            "virtual_yen": 4000,
+            "head_course": 3,
+            "relative_score": 0.023071,
+            "conditional_reason": "3コース まくり差し・差し場探索（ST差の仮説） → 5コース2着 → 2コース3着"
+          },
+          {
+            "combination": "2-1-3",
+            "virtual_yen": 4000,
+            "head_course": 3,
+            "relative_score": 0.021746,
+            "conditional_reason": "3コース まくり差し・差し場探索（ST差の仮説） → 1コース2着 → 2コース3着"
+          }
+        ],
+        "st_signals": [
+          {
+            "course": 1,
+            "lane": 1,
+            "estimated_st": 0.14,
+            "nearest_gap_sec": null,
+            "inside_mean_gap_sec": null,
+            "wall_hole": false,
+            "confidence": 0,
+            "speed_ratio": 1,
+            "turn_ratio": 1,
+            "head_evidence": false,
+            "second_evidence": false,
+            "tactic_candidates": [],
+            "exhibition_f_ignored": false
+          },
+          {
+            "course": 2,
+            "lane": 3,
+            "estimated_st": 0.126,
+            "nearest_gap_sec": 0.013,
+            "inside_mean_gap_sec": 0.013,
+            "wall_hole": false,
+            "confidence": 0.88,
+            "speed_ratio": 1.314,
+            "turn_ratio": 1.258,
+            "head_evidence": false,
+            "second_evidence": false,
+            "tactic_candidates": [],
+            "exhibition_f_ignored": false
+          },
+          {
+            "course": 3,
+            "lane": 2,
+            "estimated_st": 0.132,
+            "nearest_gap_sec": -0.006,
+            "inside_mean_gap_sec": 0.001,
+            "wall_hole": false,
+            "confidence": 0.88,
+            "speed_ratio": 1.008,
+            "turn_ratio": 1.017,
+            "head_evidence": false,
+            "second_evidence": false,
+            "tactic_candidates": [],
+            "exhibition_f_ignored": false
+          },
+          {
+            "course": 4,
+            "lane": 4,
+            "estimated_st": 0.18,
+            "nearest_gap_sec": -0.048,
+            "inside_mean_gap_sec": -0.047,
+            "wall_hole": false,
+            "confidence": 0.64,
+            "speed_ratio": 0.762,
+            "turn_ratio": 0.907,
+            "head_evidence": false,
+            "second_evidence": false,
+            "tactic_candidates": [],
+            "exhibition_f_ignored": true
+          },
+          {
+            "course": 5,
+            "lane": 5,
+            "estimated_st": 0.117,
+            "nearest_gap_sec": 0.063,
+            "inside_mean_gap_sec": 0.027,
+            "wall_hole": true,
+            "confidence": 0.64,
+            "speed_ratio": 1.065,
+            "turn_ratio": 0.819,
+            "head_evidence": true,
+            "second_evidence": true,
+            "tactic_candidates": [
+              "まくり先行",
+              "攻め残り・追走2着"
+            ],
+            "exhibition_f_ignored": false
+          },
+          {
+            "course": 6,
+            "lane": 6,
+            "estimated_st": 0.15,
+            "nearest_gap_sec": -0.033,
+            "inside_mean_gap_sec": -0.011,
+            "wall_hole": false,
+            "confidence": 0.42,
+            "speed_ratio": 0.689,
+            "turn_ratio": 0.839,
+            "head_evidence": false,
+            "second_evidence": false,
+            "tactic_candidates": [],
+            "exhibition_f_ignored": false
+          }
+        ],
+        "role_coverage": {
+          "1": {
+            "first": 0.3111,
+            "second": 0.1368,
+            "third": 0.1719,
+            "headTickets": 4,
+            "secondTickets": 2,
+            "thirdTickets": 2,
+            "note": "展開条件別の役割評価"
+          },
+          "2": {
+            "first": 0.2801,
+            "second": 0.2012,
+            "third": 0.1684,
+            "headTickets": 4,
+            "secondTickets": 4,
+            "thirdTickets": 2,
+            "note": "展開条件別の役割評価"
+          },
+          "3": {
+            "first": 0.262,
+            "second": 0.2167,
+            "third": 0.1784,
+            "headTickets": 3,
+            "secondTickets": 4,
+            "thirdTickets": 3,
+            "note": "展開条件別の役割評価"
+          },
+          "4": {
+            "first": 0.0842,
+            "second": 0.1801,
+            "third": 0.1969,
+            "headTickets": 0,
+            "secondTickets": 0,
+            "thirdTickets": 4,
+            "note": "1・2着とも候補だが2着筋は点数枠に残らず"
+          },
+          "5": {
+            "first": 0.0575,
+            "second": 0.2033,
+            "third": 0.1509,
+            "headTickets": 0,
+            "secondTickets": 1,
+            "thirdTickets": 0,
+            "note": "展開条件別の役割評価"
+          },
+          "6": {
+            "first": 0.0052,
+            "second": 0.0619,
+            "third": 0.1335,
+            "headTickets": 0,
+            "secondTickets": 0,
+            "thirdTickets": 0,
+            "note": "展開条件別の役割評価"
+          }
+        },
+        "relative_scores_uncalibrated": true
+      },
+      "source_restrictions": "pre-cutoff saved racer data only; no results, payouts, actual final ST, or odds",
+      "record_sha256": "c2feea3d4acd75db21517e05e234e7c0a159af8ad70bd3f3cf8a9b3001b93d82"
+    },
+    {
       "id": "住之江|6|baseline",
       "date": "2026-12-15",
       "venue": "住之江",

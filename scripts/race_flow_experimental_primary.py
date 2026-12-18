@@ -13,7 +13,7 @@ from itertools import permutations
 from math import isfinite
 from boat_ai.statistical import digest
 
-VERSION = "race-flow-head-experiment-v1-20261120-uncalibrated"
+VERSION = "race-flow-head-survival-v2-uncalibrated"
 POLICY = {
     "version": VERSION,
     "min_independent_signals": 2,
@@ -28,6 +28,10 @@ POLICY = {
     "corner_guard_bonus": 1.15,
     "follower_second_multiplier": 1.30,
     "inside_survival_second_multiplier": 1.22,
+    "inside_survival_third_multiplier": 1.09,
+    "inside_survival_st_lag_s": .035,
+    "inside_survival_time_lag_s": .075,
+    "inside_survival_motor_lag_points": 8.0,
     "max_single_outcome_multiplier": 5.25,
     "mode": "explicit_experimental_formal_not_calibrated",
 }
@@ -149,12 +153,34 @@ def rescore(ranked, racers, *, frozen_at_utc, cutoff_iso_jst, exhibition_verifie
     inside_multiplier = (POLICY["inside_head_multiplier_3plus"] if max_signals >= 3
                          else POLICY["inside_head_multiplier_2"])
     by_lane = {boat["lane"]: course for course, boat in boats.items()}
+    # Attack evidence decides the first-place marginal. Independently ask whether
+    # course 1 can stay ahead of the OTHER five-course contenders once the
+    # particular attacker has passed. Missing motor evidence is neutral.
+    survival = {}
+    for winner in challenges:
+        remaining = [boat for course, boat in boats.items() if course not in (1, winner)]
+        motors = sorted(b["motor"] for b in remaining if b["motor"] is not None)
+        motor_ref = (motors[1] + motors[2]) / 2 if len(motors) == 4 else None
+        support = (
+            inside["show"] <= min(b["show"] for b in remaining) + POLICY["inside_survival_st_lag_s"]
+            and inside["ex"] <= min(b["ex"] for b in remaining) + POLICY["inside_survival_time_lag_s"]
+            and inside["motor"] is not None and motor_ref is not None
+            and inside["motor"] >= motor_ref - POLICY["inside_survival_motor_lag_points"]
+        )
+        survival[winner] = support
+    audit["inside_survival_supported_by_winner_course"] = {
+        str(course): supported for course, supported in survival.items()
+    }
+    audit["survival_is_conditional_on_outside_winner_not_observed_maneuver"] = True
     modified = {}
+    target_mass, conditional_mass = {}, {}
     for combo, score in scores.items():
         head, second, third = (int(x) for x in combo.split("-"))
         h, s, t = by_lane[head], by_lane[second], by_lane[third]
-        factor = inside_multiplier if h == 1 else challenges.get(h, 1.0)
-        if h in challenges and s == 1:
+        head_factor = inside_multiplier if h == 1 else challenges.get(h, 1.0)
+        target_mass[h] = target_mass.get(h, 0.) + score * head_factor
+        factor = 1.
+        if survival.get(h) and s == 1:
             factor *= POLICY["inside_survival_second_multiplier"]
         if h == 1 and s in challenges:
             factor *= 1.16
@@ -164,9 +190,14 @@ def rescore(ranked, racers, *, frozen_at_utc, cutoff_iso_jst, exhibition_verifie
             if (follower["show"] <= corner["show"] + .035
                     and follower["ex"] <= corner["ex"] + .065):
                 factor *= POLICY["follower_second_multiplier"]
-        if h in challenges and t == 1 and s != 1:
-            factor *= 1.09
-        modified[combo] = score * min(factor, POLICY["max_single_outcome_multiplier"])
+        if survival.get(h) and t == 1 and s != 1:
+            factor *= POLICY["inside_survival_third_multiplier"]
+        modified[combo] = score * min(factor, POLICY["max_single_outcome_multiplier"] / head_factor)
+        conditional_mass[h] = conditional_mass.get(h, 0.) + modified[combo]
+    # No second/third-place factor, including survival, can boost the head.
+    for combo in modified:
+        h = by_lane[int(combo.split("-")[0])]
+        modified[combo] *= target_mass[h] / conditional_mass[h]
     total = sum(modified.values())
     out = [
         {"combination": combo, "score": value / total}

@@ -173,3 +173,20 @@ def test_official_audit_compares_both_pre_frozen_versions():
     report = _experimental_race_flow_report([snap], official, {}, "2026-11-20")
     assert report["matched_races"] == 0
     assert report["exclusions"]["unverified"] == 1
+
+def test_conditional_inside_survival_does_not_move_winner_mass():
+    supported = boats()
+    missing = deepcopy(supported)
+    missing[0]["motor_top_2_percent"] = None
+    # Motor was one of four attack indicators. Use 3 remaining inputs in both
+    # fixtures so this test isolates survival from the outside-head evidence.
+    supported[1]["motor_top_2_percent"] = supported[0]["motor_top_2_percent"]
+    missing[1]["motor_top_2_percent"] = supported[1]["motor_top_2_percent"]
+    good, good_audit = run(racers=supported)
+    neutral, neutral_audit = run(racers=missing)
+    assert good_audit["inside_survival_supported_by_winner_course"]["2"] is True
+    assert neutral_audit["inside_survival_supported_by_winner_course"]["2"] is False
+    assert good_audit["first_head_after"] == neutral_audit["first_head_after"]
+    def inside_second(rows):
+        return sum(r["score"] for r in rows if r["combination"].startswith("2-1-"))
+    assert inside_second(good) > inside_second(neutral)

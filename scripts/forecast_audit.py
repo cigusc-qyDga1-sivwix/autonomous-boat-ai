@@ -779,7 +779,8 @@ def _experimental_race_flow_report(forecasts, official, alerts, day):
                 and r.get("ticket_status") == "formal"
                 and r.get("phase") == "exhibition"
                 and r.get("model_version") == "four-factor-learned-v1-conditional-choice-trained"
-                and proof.get("version") == "race-flow-head-experiment-v1-20261120-uncalibrated"
+                and proof.get("version") in ("race-flow-head-experiment-v1-20261120-uncalibrated",
+                                             "race-flow-head-survival-v2-uncalibrated")
                 and proof.get("status") == "APPLIED_EXPERIMENTAL_UNCALIBRATED"
                 and proof.get("results_used") is False
                 and proof.get("odds_used") is False

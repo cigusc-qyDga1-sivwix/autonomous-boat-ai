@@ -136,13 +136,40 @@ function confidenceView(r){
  const fraction=covered/total;
  return {head,coverage:share01(fraction)?{share:fraction,selected:selected.size,possible:120}:null};
 }
-const engine={dailyMetrics,money,percent,validDay,validClock,jstDay,jstStamp,cutoffMs,sumBets,validRace,validCombo,frozenStatus,verifiedOfficial,officialOutcome,virtualSettlement,racePhase,normalize,raceOrder,recentCutoff,visibleAroundCutoff,confidenceView,POST_CUTOFF_GRACE_MS};
+/* Dedicated companion feed. The research ledger is never a substitute. */
+function companionRows(data,day){
+ if(data?.schema!=='boatlab.companion.v1'||data.event_date!==day||!validDay(day)||!Array.isArray(data.forecasts)||data.forecasts.length>300)return [];
+ const vessels=new Map();
+ for(const r of data.forecasts){
+  if(!r||!Number.isInteger(r.venue_code)||r.venue_code<1||r.venue_code>24||!Number.isInteger(r.race)||r.race<1||r.race>12||typeof r.venue!=='string'||r.venue.length>20||
+   !['provisional','exhibition','skip'].includes(r.phase)||typeof r.scenario!=='string'||!r.scenario.trim()||r.scenario.length>500)continue;
+  const cutoff=cutoffMs(day,r.cutoff_jst),stamp=Date.parse(r.frozen_at);
+  if(!Number.isFinite(cutoff)||!Number.isFinite(stamp)||stamp>=cutoff||stamp<cutoffMs(day,'00:00'))continue;
+  const source='https://www.boatrace.jp/owpc/pc/race/'+(r.phase==='exhibition'?'beforeinfo':'racelist')+'?hd='+day.replaceAll('-','')+'&jcd='+String(r.venue_code).padStart(2,'0')+'&rno='+r.race;
+  if(r.source!==source)continue;
+  if(r.phase==='exhibition'){
+   const x=r.exhibition,at=Date.parse(x?.observed_at);
+   if(!Number.isFinite(at)||at<cutoffMs(day,'00:00')||at>stamp||!Array.isArray(x?.boats)||x.boats.length!==6||
+     !x.boats.every(b=>Number.isInteger(b.lane)&&b.lane>=1&&b.lane<=6&&Number.isInteger(b.course)&&b.course>=1&&b.course<=6&&
+       typeof b.st==='number'&&Number.isFinite(b.st)&&Math.abs(b.st)<1&&typeof b.time==='number'&&Number.isFinite(b.time)&&b.time>=6&&b.time<8)||
+     new Set(x.boats.map(b=>b.lane)).size!==6||new Set(x.boats.map(b=>b.course)).size!==6)continue;
+  }
+  if(!Array.isArray(r.bets))continue;
+  if(r.phase==='skip'?r.bets.length!==0:(!r.bets.length||r.bets.length>24||
+   !r.bets.every(b=>validCombo(b?.combination)&&Number.isSafeInteger(b.virtual_yen)&&b.virtual_yen>0&&b.virtual_yen%100===0)||
+   new Set(r.bets.map(b=>b.combination)).size!==r.bets.length||sumBets(r)!==50000))continue;
+  const k=r.venue_code+'|'+r.race,old=vessels.get(k);
+  if(!old||stamp>Date.parse(old.frozen_at))vessels.set(k,r);
+ }
+ return [...vessels.values()].sort(raceOrder);
+}
+const engine={companionRows,dailyMetrics,money,percent,validDay,validClock,jstDay,jstStamp,cutoffMs,sumBets,validRace,validCombo,frozenStatus,verifiedOfficial,officialOutcome,virtualSettlement,racePhase,normalize,raceOrder,recentCutoff,visibleAroundCutoff,confidenceView,POST_CUTOFF_GRACE_MS};
 root.BoatLabV2=engine;
 if(typeof module==='object'&&module.exports)module.exports=engine;
 if(typeof document==='undefined')return;
 
 const $=id=>document.getElementById(id);
-const state={tab:'home',forecastFilter:'formal',scope:'upcoming',venue:'全場',search:'',shown:20,resultShown:20,weatherVenue:'',data:null,audit:null,buyShadow:null,windEvidence:null,previewEvidence:null,source:'Pages',loading:false,requestId:0};
+const state={companion:null,companionBusy:false,tab:'companion',forecastFilter:'formal',scope:'upcoming',venue:'全場',search:'',shown:20,resultShown:20,weatherVenue:'',data:null,audit:null,buyShadow:null,windEvidence:null,previewEvidence:null,source:'Pages',loading:false,requestId:0};
 const ticketPolicy=root.BoatTicketPolicy;
 let toastTimeout=null;
 function toast(message){
@@ -566,12 +593,46 @@ function updateNav(){
   if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
  });
 }
+function companion(){
+ const now=nowMs(),day=jstDay(),data=state.companion;
+ const saved=companionRows(data,day).filter(r=>Date.parse(r.frozen_at)<=now);
+ const rows=saved.filter(r=>visibleAroundCutoff(r,day,now));
+ const label={provisional:'暫定・展示前',exhibition:'展示反映済み',skip:'見送り'};
+ return title('COMPANION PICKS','相棒の本命予想',day+' ｜ 各レースの最新版を1本だけ表示。配分は仮想です。')+
+  '<div class="v2-grid">'+(rows.length?rows.map(r=>
+    '<article class="v2-info-tile"><span class="v2-chip '+(r.phase==='exhibition'?'formal':'pending')+'">'+label[r.phase]+'</span>'+
+    '<h3>'+escapeHTML(r.venue)+' '+r.race+'R</h3><p>締切 '+escapeHTML(r.cutoff_jst)+' JST'+(now>=cutoffMs(day,r.cutoff_jst)?' ・締切済み':'')+' · 固定 '+escapeHTML(jstStamp(r.frozen_at))+'</p>'+
+    '<div class="v2-detail-list">'+r.bets.map(b=>'<div class="v2-pick">'+formatPicks(b.combination)+'<strong>'+money(b.virtual_yen)+'</strong></div>').join('')+'</div>'+
+    '<p>'+escapeHTML(r.scenario)+'</p><a href="'+escapeHTML(r.source)+'">BOAT RACE公式の根拠</a></article>').join(''):
+    '<div class="v2-empty"><strong>表示できる本命予想はまだありません。</strong><p>研究予想で穴埋めしません。締切を過ぎた買い目は10分後に非表示になります。</p></div>')+'</div>'+
+  '<p class="v2-subtle">研究データは<a href="./index.html">bsystem（従来アプリ）</a>へ。実投票は行いません。</p>';
+}
+async function loadCompanion(){
+ if(state.companionBusy)return;
+ state.companionBusy=true;
+ const day=jstDay(),path='data/companion/'+day+'.json';
+ try{
+  for(const url of ['https://raw.githubusercontent.com/cigusc-qyDga1-sivwix/autonomous-boat-ai/main/app/'+path,'./'+path]){
+   try{
+    const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(5000)});
+    if(!response.ok)continue;
+    const rows=companionRows(await response.json(),day);
+    if(rows.length){
+     const prior=companionRows(state.companion,day);
+     state.companion={schema:'boatlab.companion.v1',event_date:day,forecasts:companionRows({schema:'boatlab.companion.v1',event_date:day,forecasts:[...prior,...rows]},day)};
+     break;
+    }
+   }catch{}
+  }
+ }finally{state.companionBusy=false;if(state.tab==='companion')render();}
+}
 function render(){
- if(!state.data)return;
+ if(!state.data&&state.tab!=='companion')return;
  const main=$('content');
- const pages={home,forecasts,results,research};
+ const pages={companion,home,forecasts,results,research};
  main.innerHTML=pages[state.tab]();
  updateNav();
+ if(state.tab==='companion'){signal(state.companion?.event_date===jstDay()?'本命予想を表示':'本命予想の公開待ち');return;}
  signal(isToday()?(state.source==='GitHub main'?'GitHub最新台帳':'発走前記録を表示'):'過去の記録',isToday()?'current':'');
 }
 function openRace(index){
@@ -678,7 +739,7 @@ async function load(){
   render();
   if(state.tab==='results')void refreshTodayResults();
  }catch(error){
-  if(!state.data){
+  if(!state.data&&state.tab!=='companion'){
    $('content').innerHTML='<div class="v2-empty" role="alert"><strong>固定予想の取得に失敗しました。</strong>'+
     escapeHTML(error.message)+'。古い予想やダミー値を新しいデータとして表示しません。'+
     '<div class="v2-cta-row"><button class="v2-detail-btn" data-retry type="button">再取得する</button>'+
@@ -695,7 +756,7 @@ document.addEventListener('click',event=>{
  const tab=target.closest('[data-tab]');
  if(tab){
   const next=tab.dataset.tab;
-  if(!['home','forecasts','results','research'].includes(next))return;
+  if(!['companion','home','forecasts','results','research'].includes(next))return;
   state.tab=next;
   if(tab.dataset.showAll==='true')state.scope='all';
   state.shown=20;render();if(next==='results')void refreshTodayResults();window.scrollTo({top:0,behavior:'instant'});$('content').focus();return;
@@ -736,11 +797,12 @@ document.addEventListener('input',e=>{
   if(next){next.focus();try{next.setSelectionRange(pos,pos)}catch{}}
  }
 });
-$('refresh').addEventListener('click',()=>void load());
+$('refresh').addEventListener('click',()=>{if(state.tab==='companion')void loadCompanion();else void load();});
 $('race-dialog').addEventListener('click',event=>{
  if(event.target===$('race-dialog'))$('race-dialog').close();
 });
-void load();
+render();void loadCompanion();void load();
+setInterval(()=>{if(!document.hidden)void loadCompanion()},60000);
 // Re-fetch real source snapshots at a moderate interval, matching the
 // existing PWA's foreground refresh policy. No write, no local fallback.
 setInterval(()=>{if(!document.hidden&&!state.loading)void load()},300000);

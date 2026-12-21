@@ -185,10 +185,10 @@ assert.match(js,/function previewFeatureCoverage\(\)/);
 assert.match(js,/previewFeatureCoverage\(\)\+/);
 assert.match(js,/exhibition-preview-evidence\/latest\.json/);
 assert.match(js,/重量調整/);
-assert.match(html,/studio-v2\.css\?v=20261123-confidence-v1/);
+assert.match(html,/studio-v2\.css\?v=20261222-night-water/);
 assert.match(js,/fetch\('\.\/data\/weather-research\/latest\.json'/);
 assert.match(js,/onsiteWeatherCaptureStatus\(\)\+/);
-assert.match(html,/studio-v2\.js\?v=20261222-companion-v1/);
+assert.match(html,/studio-v2\.js\?v=20261222-night-water/);
 assert.doesNotMatch(html,/cumulative-settlement\.js|cumulative-settlement\.css/);
 assert.doesNotMatch(js,/BoatCumulative|cumulativeResults|refreshCumulative/);
 assert.match(js,/function refreshTodayResults\(force=false\)/);
@@ -203,7 +203,7 @@ assert.match(js,/venue_weather_learning/);
 assert.match(js,/site_wave_time_verified/);
 assert.match(css,/\.v2-weather-study\{/);
 assert.match(css,/\.v2-weather-select select\{min-height:44px/);
-assert.match(html,/studio-v2\.css\?v=20261123-confidence-v1/);
+assert.match(html,/studio-v2\.css\?v=20261222-night-water/);
 
 assert.match(js,/phase==='shadow'\?'shadow':'pending'/);
 
@@ -263,4 +263,11 @@ test('companion feed only shows the newest verified pre-cutoff record per race',
  assert.equal(rows(r,{...r,frozen_at:'2026-12-22T07:55:00+09:00',scenario:'updated'})[0].scenario,'updated');
  for(const x of [{...r,frozen_at:'2026-12-22T08:35:00+09:00'},{...r,source:'https://example.com'},{...r,phase:'exhibition'},{...r,bets:[r.bets[0],r.bets[0]]}])assert.deepEqual(rows(x),[]);
  assert.equal(rows({...r,phase:'skip',bets:[]}).length,1);
+});
+
+test('Race Studio is the default and keeps the archive separate',()=>{
+ assert.match(html,/data-tab="companion"/);
+ assert.match(js,/class="v2-water-hero"/);
+ assert.match(js,/次の締切/);
+ assert.match(js,/研究データは bsystem/);
 });

@@ -597,15 +597,29 @@ function companion(){
  const now=nowMs(),day=jstDay(),data=state.companion;
  const saved=companionRows(data,day).filter(r=>Date.parse(r.frozen_at)<=now);
  const rows=saved.filter(r=>visibleAroundCutoff(r,day,now));
+ const upcoming=rows.filter(r=>now<cutoffMs(day,r.cutoff_jst));
+ const next=upcoming[0];
  const label={provisional:'暫定・展示前',exhibition:'展示反映済み',skip:'見送り'};
- return title('COMPANION PICKS','相棒の本命予想',day+' ｜ 各レースの最新版を1本だけ表示。配分は仮想です。')+
-  '<div class="v2-grid">'+(rows.length?rows.map(r=>
-    '<article class="v2-info-tile"><span class="v2-chip '+(r.phase==='exhibition'?'formal':'pending')+'">'+label[r.phase]+'</span>'+
-    '<h3>'+escapeHTML(r.venue)+' '+r.race+'R</h3><p>締切 '+escapeHTML(r.cutoff_jst)+' JST'+(now>=cutoffMs(day,r.cutoff_jst)?' ・締切済み':'')+' · 固定 '+escapeHTML(jstStamp(r.frozen_at))+'</p>'+
-    '<div class="v2-detail-list">'+r.bets.map(b=>'<div class="v2-pick">'+formatPicks(b.combination)+'<strong>'+money(b.virtual_yen)+'</strong></div>').join('')+'</div>'+
-    '<p>'+escapeHTML(r.scenario)+'</p><a href="'+escapeHTML(r.source)+'">BOAT RACE公式の根拠</a></article>').join(''):
-    '<div class="v2-empty"><strong>表示できる本命予想はまだありません。</strong><p>研究予想で穴埋めしません。締切を過ぎた買い目は10分後に非表示になります。</p></div>')+'</div>'+
-  '<p class="v2-subtle">研究データは<a href="./index.html">bsystem（従来アプリ）</a>へ。実投票は行いません。</p>';
+ const artwork='<svg class="v2-water-art" viewBox="0 0 520 300" aria-hidden="true" fill="none"><g transform="rotate(-21 260 150)"><path d="M30 57H343C432 57 497 91 497 150S427 243 343 243H30" stroke="#52edda" stroke-width="1"/><path d="M54 83H343C419 83 468 107 468 150S416 217 343 217H54" stroke="#52edda" stroke-opacity=".58"/><path d="M88 109H343C402 109 440 125 440 150S402 192 343 192H88" stroke="#52edda" stroke-opacity=".32"/><path d="M322 57h68" stroke="#a3fff0" stroke-width="3" stroke-linecap="round"/><path d="m394 48 24 12-26 8 6-10-4-10Z" fill="#a3fff0"/><path d="M313 243h50" stroke="#a3fff0" stroke-width="2" stroke-linecap="round"/></g></svg>';
+ const hero='<section class="v2-water-hero" aria-labelledby="companion-title">'+artwork+
+  '<div class="v2-water-copy"><div class="v2-water-kicker"><span></span> RACE STUDIO <i></i> '+escapeHTML(day.replaceAll('-','.'))+' JST</div>'+
+  '<h1 id="companion-title">相棒の本命予想</h1><p>各レースの最新版を1本だけ。配分は仮想です。</p></div>'+
+  '<dl class="v2-water-stats"><div><dt>次の締切</dt><dd>'+ (next?'<strong>'+escapeHTML(next.cutoff_jst)+'</strong><small>'+escapeHTML(next.venue)+' '+next.race+'R</small>':'<strong>—</strong>')+
+  '</dd></div><div><dt>現在の掲載</dt><dd><strong>'+rows.length+'</strong><small>レース</small></dd></div></dl></section>';
+ return '<div class="v2-companion">'+hero+
+  '<div class="v2-water-section"><h2>レース予想</h2><span>締切順 · JST</span></div>'+
+  '<div class="v2-grid v2-water-grid">'+(rows.length?rows.map(r=>{
+   const closed=now>=cutoffMs(day,r.cutoff_jst);
+   const tag=closed?'closed':r.phase==='exhibition'?'formal':r.phase==='skip'?'shadow':'pending';
+   return '<article class="v2-info-tile v2-water-card"><header class="v2-water-card-head"><div><span class="v2-water-track">'+escapeHTML(r.venue)+'</span>'+
+    '<h3 aria-label="'+escapeHTML(r.venue)+' '+r.race+'R"><em>'+r.race+'R</em></h3></div>'+
+    '<div class="v2-water-clock"><span>'+(closed?'締切済み':'締切予定')+'</span><strong>'+escapeHTML(r.cutoff_jst)+'</strong></div></header>'+
+    '<div class="v2-water-meta"><span class="v2-chip '+tag+'">'+label[r.phase]+'</span><span>固定 '+escapeHTML(jstStamp(r.frozen_at))+'</span></div>'+
+    (r.bets.length?'<div class="v2-water-ticket-label"><span>3連単 · '+r.bets.length+'点</span><span>仮想配分</span></div>'+
+    '<div class="v2-detail-list">'+r.bets.map(b=>'<div class="v2-pick">'+formatPicks(b.combination)+'<strong class="v2-amount">'+money(b.virtual_yen)+'</strong></div>').join('')+'</div>':'')+
+    '<p class="v2-water-reason">'+escapeHTML(r.scenario)+'</p><a class="v2-water-source" href="'+escapeHTML(r.source)+'">BOAT RACE公式の根拠 <span aria-hidden="true">↗</span></a></article>';
+  }).join(''):'<div class="v2-empty v2-water-empty"><strong>表示できる本命予想はまだありません。</strong><p>未掲載レースは研究予想で穴埋めしません。締切を過ぎた買い目は10分後に非表示になります。</p></div>')+'</div>'+
+  '<footer class="v2-water-footer"><span>予想・仮想配分のみ。実投票は行いません。</span><a href="./index.html">研究データは bsystem へ ↗</a></footer></div>';
 }
 async function loadCompanion(){
  if(state.companionBusy)return;
@@ -632,7 +646,7 @@ function render(){
  const pages={companion,home,forecasts,results,research};
  main.innerHTML=pages[state.tab]();
  updateNav();
- if(state.tab==='companion'){signal(state.companion?.event_date===jstDay()?'本命予想を表示':'本命予想の公開待ち');return;}
+ if(state.tab==='companion'){const ready=state.companion?.event_date===jstDay();signal(ready?'本命予想を表示':'本命予想の公開待ち',ready?'current':'');return;}
  signal(isToday()?(state.source==='GitHub main'?'GitHub最新台帳':'発走前記録を表示'):'過去の記録',isToday()?'current':'');
 }
 function openRace(index){
@@ -739,7 +753,8 @@ async function load(){
   render();
   if(state.tab==='results')void refreshTodayResults();
  }catch(error){
-  if(!state.data&&state.tab!=='companion'){
+  if(state.tab==='companion')return; // The separate research ledger cannot set the companion's status.
+  if(!state.data){
    $('content').innerHTML='<div class="v2-empty" role="alert"><strong>固定予想の取得に失敗しました。</strong>'+
     escapeHTML(error.message)+'。古い予想やダミー値を新しいデータとして表示しません。'+
     '<div class="v2-cta-row"><button class="v2-detail-btn" data-retry type="button">再取得する</button>'+

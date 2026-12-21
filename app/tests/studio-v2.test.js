@@ -1,4 +1,5 @@
 'use strict';
+const test=require("node:test");
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const v2=require('../studio-v2.js');
@@ -157,7 +158,7 @@ assert.match(html,/src="\.\/ticket-policy\.js"/);
 assert.doesNotMatch(html,/src="\.\/app\.js"/);
 assert.doesNotMatch(html,/premium-ui\.css|high-contrast-safe\.css|midnight-racing\.css/);
 assert.match(html,/id="race-dialog"/);
-assert.match(html,/data-tab="home"/);
+assert.match(html,/data-tab="companion"/);
 assert.match(html,/data-tab="forecasts"/);
 assert.match(html,/data-tab="results"/);
 assert.match(html,/data-tab="research"/);
@@ -187,7 +188,7 @@ assert.match(js,/重量調整/);
 assert.match(html,/studio-v2\.css\?v=20261123-confidence-v1/);
 assert.match(js,/fetch\('\.\/data\/weather-research\/latest\.json'/);
 assert.match(js,/onsiteWeatherCaptureStatus\(\)\+/);
-assert.match(html,/studio-v2\.js\?v=20261123-confidence-v1/);
+assert.match(html,/studio-v2\.js\?v=20261222-companion-v1/);
 assert.doesNotMatch(html,/cumulative-settlement\.js|cumulative-settlement\.css/);
 assert.doesNotMatch(js,/BoatCumulative|cumulativeResults|refreshCumulative/);
 assert.match(js,/function refreshTodayResults\(force=false\)/);
@@ -253,3 +254,13 @@ for(const [label,fg,bg] of [
  assert.ok(ratio(fg,bg)>=4.5,label+' contrast below AA: '+ratio(fg,bg).toFixed(2));
 }
 console.log('BOAT LAB 2.0 preview: read-only model boundaries, official only, WCAG text contrast PASS');
+
+test('companion feed only shows the newest verified pre-cutoff record per race',()=>{
+ const f=require('../data/companion/2026-12-22.json'),r=f.forecasts[0];
+ const rows=(...forecasts)=>v2.companionRows({...f,forecasts},f.event_date);
+ assert.equal(rows(...f.forecasts).length,2);
+ assert.deepEqual(v2.companionRows(f,'2026-12-21'),[]);
+ assert.equal(rows(r,{...r,frozen_at:'2026-12-22T07:55:00+09:00',scenario:'updated'})[0].scenario,'updated');
+ for(const x of [{...r,frozen_at:'2026-12-22T08:35:00+09:00'},{...r,source:'https://example.com'},{...r,phase:'exhibition'},{...r,bets:[r.bets[0],r.bets[0]]}])assert.deepEqual(rows(x),[]);
+ assert.equal(rows({...r,phase:'skip',bets:[]}).length,1);
+});

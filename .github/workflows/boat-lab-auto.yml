@@ -529,3 +529,30 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
+  dispatch-independent-paper:
+    # The source collector already succeeded and committed its own ledger.
+    # Explicit dispatch is supported by the existing watchdog token path.
+    # This job cannot write repository contents and cannot change source forecasts.
+    needs: collect-forecast-publish
+    if: github.ref == 'refs/heads/main' && needs.collect-forecast-publish.result == 'success'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Queue independent research only if not already active
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          active=$(gh run list --workflow boat-lab-companion-research.yml --branch main --limit 30 --json status --jq '[.[] | select(.status != "completed")] | length')
+          if [ "$active" -ne 0 ]; then
+            echo 'Independent research workflow already active'
+            exit 0
+          fi
+          gh workflow run boat-lab-companion-research.yml --ref main
+          echo 'Queued independent paper research workflow'

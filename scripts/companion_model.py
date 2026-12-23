@@ -4,7 +4,7 @@ from itertools import permutations
 from math import exp, isfinite, log
 import hashlib,json,re
 
-VERSION='companion-independent-research-v1'
+VERSION='companion-independent-research-v1.1'
 JST=timezone(timedelta(hours=9))
 
 def time(s):
@@ -25,6 +25,9 @@ def comment_adjustment(c, deadline, frozen, day):
     # conservative rules: phrase-specific; no isolated 'いい'/'悪い' polarity.
     s=str(c.get('text','')); present=bool(s.strip()); s=re.sub(r'ターン.{0,5}流れる.{0,5}(ことはない|感じはない|わけではない)|乗りづらく.{0,3}(ない|無い)|操縦性.{0,3}悪く.{0,3}(ない|無い)', '', s); negative_turn=r'ターン.{0,5}(流れる|流れて|合わない)|操縦性.{0,4}(駄目|悪い)|乗りづら|乗りにく|回り足.{0,4}(悪い|弱い)';
     positive_turn=r'乗り心地.{0,5}悪くはない|回り足.{0,3}(いい|良い)|乗りやす';
+    # An explicitly stronger opponent is not a positive statement about the speaker.
+    opponent_stretch=r'伸び(?:が|の)?(?:いい|良い|強い)(?:人|相手|選手|艇).{0,12}(?:行かれる|伸びられる|負ける|やられる)'
+    s=re.sub(opponent_stretch,'伸びが弱い',s)
     weak_stretch=r'伸び.{0,5}(弱い|悪い|つかない|下がる)|行き足.{0,3}(弱い|悪い)';
     strong_stretch=r'伸び返す|伸び.{0,3}(いい|良い|強い)';
     weak_exit=r'出足.{0,4}(弱い|悪い)|出口.{0,4}(進まない|悪い)';

@@ -20,6 +20,10 @@ class TestResearch(unittest.TestCase):
         x=self.fixture(); x['entries'][1]['exhibition_st']=-.08; a=predict(x); x['entries'][1]['exhibition_st']=.12; b=predict(x); self.assertEqual(a['ranked_outcomes'],b['ranked_outcomes']); x['entries'][2]['comment']={'text':'流れる','source':'https://example.org'}; self.assertEqual(predict(x)['ranked_outcomes'],b['ranked_outcomes'])
     def test_venue_data(self):
         x=self.fixture(); base=predict(x); x['venue_evidence']=dict(verified=True,source='https://example.org',venue_code=20,observed_at='2026-12-24T09:00:00+09:00',through_date='2026-12-23',sample_races=300,course_win_shares=[.48,.14,.12,.11,.09,.06]); v=predict(x); self.assertTrue(v['venue_evidence_used']); self.assertNotEqual(v['ranked_outcomes'],base['ranked_outcomes']); x['venue_evidence']['through_date']='2026-12-24'; self.assertFalse(predict(x)['venue_evidence_used']); self.assertEqual(predict(x)['ranked_outcomes'],base['ranked_outcomes'])
+    def test_opponent_strength_not_own_strength(self):
+        x=self.fixture(); x['entries'][3]['comment']=dict(text='足は普通。伸びがいい人には行かれる。出足は悪くない。',source='https://example.org',observed_at='2026-12-24T09:00:00+09:00')
+        c=predict(x)['comment_features'][0];self.assertEqual(c['stretch'],-1);self.assertEqual(c['exit'],1)
+        x['entries'][3]['comment']['text']='伸びがいい。';self.assertEqual(predict(x)['comment_features'][0]['stretch'],1)
     def test_invalid(self):
         x=self.fixture(); x['entries'][1]['course']=1; self.assertRaises(ValueError,predict,x)
 if __name__=='__main__':unittest.main()

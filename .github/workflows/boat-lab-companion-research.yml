@@ -1,6 +1,14 @@
 name: BOAT LAB 2.0 independent paper forecasts
 on:
   workflow_dispatch:
+  # Recheck after a successful source-forecast cycle; schedule is an independent fallback.
+  workflow_run:
+    workflows: ['BOAT LAB nationwide auto forecasts']
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/boat-lab-companion-research.yml'
   schedule:
     - cron: '1-59/10 21-23 * * *'
     - cron: '1-59/10 0-14 * * *'
@@ -11,7 +19,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   generate:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:

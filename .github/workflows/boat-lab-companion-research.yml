@@ -1,0 +1,80 @@
+name: BOAT LAB 2.0 independent paper forecasts
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '1-59/10 21-23 * * *'
+    - cron: '1-59/10 0-14 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: boatlab-companion-paper
+  cancel-in-progress: false
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - id: day
+        run: echo "day=$(TZ=Asia/Tokyo date +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/companion_model.py
+            /scripts/companion_feed.py
+            /tests/test_companion_model.py
+            /tests/test_companion_feed.py
+            /app/data/live/${{ steps.day.outputs.day }}.json
+            /app/data/companion/${{ steps.day.outputs.day }}.json
+            /app/data/companion-history/${{ steps.day.outputs.day }}.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p 'test_companion*.py' -v
+      - name: Generate and publish before cutoff
+        shell: bash
+        env:
+          DAY: ${{ steps.day.outputs.day }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for run in 1 2 3; do
+            test "$DAY" = "$(TZ=Asia/Tokyo date +%F)" || exit 0
+            python -m scripts.companion_feed
+            git add -- "app/data/companion/$DAY.json" "app/data/companion-history/$DAY.json" 2>/dev/null || {
+              echo 'Waiting for a usable same-day source snapshot'; exit 0;
+            }
+            git diff --cached --quiet && exit 0
+            # Revalidate only rows introduced by this transaction. Never publish a late new freeze.
+            python - <<'PY'
+          import json, subprocess, os
+          from datetime import datetime, timedelta, timezone
+          p='app/data/companion-history/'+os.environ['DAY']+'.json'
+          old=subprocess.run(['git','show','HEAD:'+p],capture_output=True,text=True)
+          prior=json.loads(old.stdout)['records'] if old.returncode==0 else []
+          data=json.load(open(p))
+          assert data['records'][:len(prior)]==prior, 'history must be append-only'
+          now=datetime.now(timezone(timedelta(hours=9)))
+          for rec in data['records'][len(prior):]:
+              row=rec['forecast']
+              cutoff=datetime.fromisoformat(data['event_date']+'T'+row['cutoff_jst']+':00+09:00')
+              assert cutoff-now>timedelta(minutes=3), 'new row too late to publish safely'
+          PY
+            git commit -m "research: BOAT LAB 2.0 independent pre-cutoff forecasts"
+            if git push origin HEAD:main; then
+              # Capture actual remote acknowledgement time, not just generation time.
+              COMMIT=$(git rev-parse HEAD)
+              git fetch origin main
+              git merge-base --is-ancestor "$COMMIT" origin/main
+              echo "Publication readback commit=$COMMIT at $(date -u +%FT%TZ)"
+              exit 0
+            fi
+            # A concurrent legacy/results write can win; use its latest input and rebuild.
+            git fetch origin main
+            git reset --hard origin/main
+          done
+          echo 'Could not publish without conflict; next scheduled run will retry'
+          exit 1

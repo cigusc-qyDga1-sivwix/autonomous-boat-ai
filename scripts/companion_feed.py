@@ -1,0 +1,154 @@
+"""Independent BOAT LAB 2.0 paper-only publisher. Never writes the legacy ledger."""
+from __future__ import annotations
+import argparse, concurrent.futures, hashlib, html, json, re, os
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.request import Request, urlopen
+from urllib.parse import urlsplit, parse_qs
+from .companion_model import predict, pair
+JST=timezone(timedelta(hours=9))
+SCHEMA="boatlab.companion.v1"
+HISTORY="boatlab.companion.history.v1"
+MARGIN=timedelta(minutes=5)
+# Only public reporting sources that have been verified or explicitly permitted.
+NIKKAN={18:"tokuyama",20:"wakamatsu"}
+def stamp(v):
+    t=datetime.fromisoformat(v.replace('Z','+00:00'))
+    if t.tzinfo is None: raise ValueError("naive time")
+    return t
+def today(now): return now.astimezone(JST).date().isoformat()
+def clean(v): return re.sub(r'\s+', '',html.unescape(str(v or '')))
+def text_only(v): return html.unescape(re.sub(r'<[^>]*>','',v)).strip()
+def parse_comments(raw, day, code, race, entries, url, observed):
+    """Extract only the attributed comment block; no predictions or result data."""
+    if code not in NIKKAN or url!=comment_url(day,code,race): return {}
+    y,m,d=map(int,day.split('-'))
+    # Page must explicitly identify the requested date and selected race.
+    if not (re.search(fr'{m}月{d}日',raw) or re.search(fr'<h2>{m}/{d}[　 ]',raw)) or not re.search(fr'>\s*{race}R\s*[　 ]',raw): return {}
+    if code==18:
+        marker=re.search(fr'選手コメント\s+{race}R</h2>\s*<table class="comment_table">(.*?)</table>',raw,re.S)
+        if not marker:return {}
+        ids=re.findall(r'toban=(\d+)',raw[:marker.start()])
+        if len(ids)!=6 or len(set(ids))!=6:return {}
+        by_lane={int(e['lane']):e for e in entries}
+        result={}
+        for n,name,comment in re.findall(r'<th[^>]*><i num="([1-6])"></i>(.*?)</th>\s*<td>(.*?)</td>',marker.group(1),re.S):
+            n=int(n);e=by_lane.get(n);comment=text_only(comment)
+            if e and str(e.get('racer_id'))==ids[n-1] and clean(e.get('name'))==clean(text_only(name)) and 0<len(comment)<=300:
+                result[n]={'text':comment,'source':url,'observed_at':observed.isoformat()}
+        return result
+    marker=re.search(r'<h3[^>]*>\s*選手コメント\s*</h3>(.*?)</section>',raw,re.S)
+    if not marker: return {}
+    by_lane={int(e['lane']):e for e in entries}
+    result={}
+    for block in re.findall(r'<dl[^>]*>(.*?)</dl>',marker.group(1),re.S):
+        lane=re.search(r'class=["\']no([1-6])["\']',block)
+        name=re.search(r'<strong>\s*<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>\s*</strong>(.*?)</dd>',block,re.S)
+        if not lane or not name: continue
+        n=int(lane.group(1)); e=by_lane.get(n)
+        ids=parse_qs(urlsplit(name.group(1)).query).get('toban',[])
+        if not e or not ids or str(e.get('racer_id'))!=ids[0] or clean(e.get('name'))!=clean(text_only(name.group(2))): continue
+        comment=text_only(name.group(3))
+        if 0<len(comment)<=300 and n not in result:
+            result[n]={'text':comment,'source':url,'observed_at':observed.isoformat()}
+    return result
+def comment_url(day,code,race): return f"https://nikkansports.raceyosou.jp/boatrace/{NIKKAN[code]}/{'sp/' if code==20 else ''}{day.replace('-','')}/{race}"
+def fetch_comments(day,code,race,entries):
+    if code not in NIKKAN: return {}
+    url=comment_url(day,code,race)
+    try:
+        req=Request(url,headers={'User-Agent':'BOAT LAB research (read-only)'})
+        with urlopen(req,timeout=6) as response:
+            if response.geturl()!=url: return {}
+            raw=response.read(500000).decode('utf-8','replace')
+        return parse_comments(raw,day,code,race,entries,url,datetime.now(JST))
+    except (OSError,ValueError): return {}
+def key(row):return (int(row['venue_code']),int(row['race']))
+def load(path,default):
+    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else default
+def write(path,data):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    tmp=path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
+    os.replace(tmp,path)
+def ticketset(rows):
+    if not isinstance(rows,list) or not 1<=len(rows)<=24: return None
+    out=[]
+    for r in rows:
+        t=r.get('combination'); y=r.get('virtual_yen')
+        if not isinstance(t,str) or not re.fullmatch('[1-6]-[1-6]-[1-6]',t) or len(set(t.split('-')))!=3 or type(y)!=int or y<=0 or y%100: return None
+        out.append({'combination':t,'virtual_yen':y})
+    return out if len({r['combination'] for r in out})==len(out) and sum(r['virtual_yen'] for r in out)==50000 else None
+def adapt(ledger,now):
+    """Whitelist only frozen pre-cutoff input observations. Ignore result/payout fields."""
+    day=today(now)
+    if ledger.get('event_date')!=day: return []
+    pending=[]
+    for r in (ledger.get('race_records') or {}).values():
+        try:
+            code,race=int(r['venue_code']),int(r['race'])
+            if code==3 or r.get('official_withdrawal') or not 1<=race<=12:continue
+            deadline=stamp(day+'T'+r.get('current_cutoff_jst',r['cutoff_jst'])+':00+09:00')
+            if deadline-now<=MARGIN or deadline-now>timedelta(hours=3): continue
+            candidates=[]
+            for v in r.get('versions',[]):
+                t=stamp(v['frozen_at_utc'])
+                if today(t)==day and t<=now and t<deadline and v.get('phase') in ('exhibition','baseline','provisional') and v.get('cutoff_jst')==deadline.strftime('%H:%M') and v.get('venue')==r['venue'] and int(v.get('race'))==race and len(v.get('racers',[]))==6 and re.fullmatch('[a-f0-9]{64}',v.get('sha256','')):
+                    candidates.append((t,v))
+            if not candidates:continue
+            t,v=max(candidates,key=lambda x:(x[1]['phase']=='exhibition',x[0]))
+            baseline=ticketset(v.get('bets'))
+            if not baseline:continue
+            entries=[]
+            for b in v['racers']:
+                # use measured stats, not the old model's relative scores or rank.
+                context=(b.get('racer_context') or {}); values=context.get('values') or {}
+                entries.append({'lane':int(b['lane']),'course':int(b['course']), 'name':b.get('name'),'racer_id':b.get('racer_id'),'national_win_rate':b.get('national_win_rate'),'local_win_rate':values.get('local_win'),'motor_2rate':b.get('motor_top_2_percent'),'average_st':b.get('average_start_timing'),'exhibition_st':b.get('exhibition_st') if v['phase']=='exhibition' else None,'exhibition_time':b.get('exhibition_time') if v['phase']=='exhibition' else None})
+            s={'event_date':day,'venue':r['venue'],'venue_code':code,'race':race,'cutoff_jst':deadline.strftime('%H:%M'),'observed_at':now.isoformat(),'entries':entries}
+            if v['phase']=='exhibition':s['exhibition_observed_at']=t.isoformat()
+            pending.append((s,v['sha256'],t.isoformat(),baseline,v.get('model_version')))
+        except (KeyError,ValueError,TypeError): continue
+    return pending
+def build(ledger,history,existing,now,comment_fetch=fetch_comments,clock=lambda:datetime.now(JST)):
+    day=today(now)
+    if ledger.get('event_date')!=day: raise ValueError('wrong day ledger')
+    if history.get('event_date')!=day or existing.get('event_date')!=day:raise ValueError('wrong day output')
+    records=list(history['records'])
+    # Retain original records and never overwrite old submitted prediction entries.
+    current={key(row):row for row in existing.get('forecasts',[])}
+    last={key(x['forecast']):x for x in records}
+    pending=adapt(ledger,now)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        futures=[pool.submit(comment_fetch,day,s['venue_code'],s['race'],s['entries']) if s['venue_code'] in NIKKAN and stamp(day+'T'+s['cutoff_jst']+':00+09:00')-now<=timedelta(minutes=45) else None for s,*_ in pending]
+        for (s,sha,base_at,baseline,model),f in zip(pending,futures):
+            comments=f.result() if f else {}
+            n=clock(); deadline=stamp(day+'T'+s['cutoff_jst']+':00+09:00')
+            if today(n)!=day or deadline-n<=MARGIN:continue
+            s['observed_at']=n.isoformat()
+            for e in s['entries']:
+                if e['lane'] in comments:e['comment']=comments[e['lane']]
+            # Deduplicate repeated observations (timestamps do not themselves constitute improvement).
+            marker=hashlib.sha256(json.dumps([sha,[(i,c.get('text')) for i,c in sorted(comments.items())]],ensure_ascii=False).encode()).hexdigest()
+            k=key(s);prior=last.get(k)
+            if prior and (prior['marker']==marker or (prior['forecast']['phase']=='exhibition' and 'exhibition_observed_at' not in s)):continue
+            if prior and prior['source_sha256']==sha and prior['forecast'].get('comment_features') and not comments:continue
+            try:
+                p=pair(s,points=len(baseline)); row=p['with_comments']; without=p['without_comments']
+            except (ValueError,TypeError,KeyError):continue
+            ranked=row.pop('ranked_outcomes',None); without.pop('ranked_outcomes',None)
+            record={'marker':marker,'source_sha256':sha,'source_frozen_at':base_at,'baseline_model':model,'baseline_bets':baseline,'forecast':row,'comment_ablation_bets':without['bets'],'benchmark_kind':'same_frozen_card_same_points_same_virtual_budget; comment enrichment may be later','publication_verified':False}
+            records.append(record);last[k]=record;current[k]=row
+    return {'schema':SCHEMA,'event_date':day,'forecasts':sorted(current.values(),key=lambda r:(r['cutoff_jst'],key(r)))},{'schema':HISTORY,'event_date':day,'records':records}
+def main():
+    ap=argparse.ArgumentParser();ap.add_argument('--app',type=Path,default=Path('app'));args=ap.parse_args()
+    now=datetime.now(JST);day=today(now)
+    ledger_path=args.app/'data/live'/f'{day}.json'
+    if not ledger_path.exists(): print('WAIT: no same-day source ledger');return
+    feed=args.app/'data/companion'/f'{day}.json';hist=args.app/'data/companion-history'/f'{day}.json'
+    old=load(feed,{'schema':SCHEMA,'event_date':day,'forecasts':[]});history=load(hist,{'schema':HISTORY,'event_date':day,'records':[]})
+    pub,audit=build(load(ledger_path,{}),history,old,now)
+    if len(audit['records'])>len(history['records']):
+        write(hist,audit);write(feed,pub)
+        print(f'New research freezes: {len(audit["records"])-len(history["records"])}; current rows: {len(pub["forecasts"])}')
+    else:print('No new eligible independent forecasts')
+if __name__=='__main__':main()

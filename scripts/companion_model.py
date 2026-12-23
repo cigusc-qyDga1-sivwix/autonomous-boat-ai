@@ -1,0 +1,106 @@
+"""Independent uncalibrated race scenario model, for paper research only."""
+from datetime import datetime, timedelta, timezone
+from itertools import permutations
+from math import exp, isfinite, log
+import hashlib,json,re
+
+VERSION='companion-independent-research-v1.1'
+JST=timezone(timedelta(hours=9))
+
+def time(s):
+    t=datetime.fromisoformat(s.replace('Z','+00:00'))
+    if t.tzinfo is None: raise ValueError('timestamp lacks timezone')
+    return t
+
+def value(x,lo,hi,default):
+    try: v=float(x)
+    except (ValueError,TypeError): return default
+    return v if isfinite(v) and lo<=v<=hi else default
+
+def comment_adjustment(c, deadline, frozen, day):
+    if not isinstance(c,dict) or not str(c.get('source','')).startswith('https://'): return (0.,0.,0.,False)
+    try: t=time(c['observed_at'])
+    except (ValueError,TypeError,KeyError): return (0.,0.,0.,False)
+    if t>=deadline or t>frozen or t.astimezone(JST).date().isoformat()!=day: return (0.,0.,0.,False)
+    # conservative rules: phrase-specific; no isolated 'いい'/'悪い' polarity.
+    s=str(c.get('text','')); present=bool(s.strip()); s=re.sub(r'ターン.{0,5}流れる.{0,5}(ことはない|感じはない|わけではない)|乗りづらく.{0,3}(ない|無い)|操縦性.{0,3}悪く.{0,3}(ない|無い)', '', s); negative_turn=r'ターン.{0,5}(流れる|流れて|合わない)|操縦性.{0,4}(駄目|悪い)|乗りづら|乗りにく|回り足.{0,4}(悪い|弱い)';
+    positive_turn=r'乗り心地.{0,5}悪くはない|回り足.{0,3}(いい|良い)|乗りやす';
+    # An explicitly stronger opponent is not a positive statement about the speaker.
+    opponent_stretch=r'伸び(?:が|の)?(?:いい|良い|強い)(?:人|相手|選手|艇).{0,12}(?:行かれる|伸びられる|負ける|やられる)'
+    s=re.sub(opponent_stretch,'伸びが弱い',s)
+    weak_stretch=r'伸び.{0,5}(弱い|悪い|つかない|下がる)|行き足.{0,3}(弱い|悪い)';
+    strong_stretch=r'伸び返す|伸び.{0,3}(いい|良い|強い)';
+    weak_exit=r'出足.{0,4}(弱い|悪い)|出口.{0,4}(進まない|悪い)';
+    strong_exit=r'出足.{0,4}(いい|良い|悪くない)|出足系';
+    def signed(pos,neg): return float(bool(re.search(pos,s)))-float(bool(re.search(neg,s)))
+    return (signed(positive_turn,negative_turn),signed(strong_stretch,weak_stretch),signed(strong_exit,weak_exit),present)
+
+def predict(snapshot, *, use_comments=True, points=8):
+    """Generate ranked triples without odds or outcomes. Expects same-date audited inputs."""
+    prohibited={'result','results','finish','payout','official_results','outcome','actual_finish','actual_course','actual_st'}
+    if prohibited & snapshot.keys(): raise ValueError('post-event inputs not allowed')
+    day=snapshot['event_date']; frozen=time(snapshot['observed_at']); cutoff=time(day+'T'+snapshot['cutoff_jst']+':00+09:00')
+    if frozen>=cutoff or frozen.astimezone(JST).date().isoformat()!=day: raise ValueError('not before cutoff on race day')
+    entries=list(snapshot['entries']); lanes=[int(e['lane']) for e in entries]; courses=[int(e.get('course',e['lane'])) for e in entries]
+    if len(entries)!=6 or sorted(lanes)!=list(range(1,7)) or sorted(courses)!=list(range(1,7)): raise ValueError('six unique lanes/courses required')
+    if not 1<=points<=24 or not 1<=int(snapshot['race'])<=12 or not 1<=int(snapshot['venue_code'])<=24: raise ValueError('invalid point count')
+    expo=all(value(e.get('exhibition_time'),6,7.999999,None) is not None and value(e.get('exhibition_st'),-.35,.5,None) is not None for e in entries)
+    # Missing partial exhibition treated as wholly provisional, never as verified.
+    if expo:
+        try: observed=time(snapshot['exhibition_observed_at']); expo=observed<=frozen and observed<cutoff and observed.astimezone(JST).date().isoformat()==day
+        except (KeyError,TypeError,ValueError): expo=False
+    if not expo: courses=lanes[:] # actual exhibition order cannot be inferred from a partial feed
+    # Course priors are heuristic log weights, not calibrated probabilities.
+    prior=[1.65,.35,.2,.04,-.38,-.65]
+    venue_used=False
+    # Optional verified historic course win shares, not descriptive venue guesses.
+    # The supplied window must close strictly before the target day. Shrink toward course prior.
+    ve=snapshot.get('venue_evidence')
+    if isinstance(ve,dict) and ve.get('verified') is True and str(ve.get('source','')).startswith('https://') and ve.get('venue_code')==int(snapshot['venue_code']):
+        try:
+            asof=time(ve['observed_at']); sample=int(ve['sample_races']); shares=[float(x) for x in ve['course_win_shares']]
+            if asof<=frozen and asof<cutoff and ve['through_date']<day and sample>=200 and len(shares)==6 and all(isfinite(x) and .003<=x<=.95 for x in shares) and abs(sum(shares)-1)<.02:
+                baseline=[exp(x)/sum(exp(y) for y in prior) for x in prior]
+                prior=[p+max(-.35,min(.35,.35*log(b/a))) for p,a,b in zip(prior,baseline,shares)]; venue_used=True
+        except (TypeError,ValueError,KeyError): pass
+    times=[float(e['exhibition_time']) for e in entries] if expo else []
+    mid=sum(times)/6 if expo else 0
+    boats={}; evidence=[]
+    for e,c in zip(entries,courses):
+        n=int(e['lane']);
+        if prohibited & e.keys(): raise ValueError('observed race outcome inputs not allowed')
+        win=value(e.get('national_win_rate'),1,9,None); local=value(e.get('local_win_rate'),1,9,win); motor=value(e.get('motor_2rate'),0,100,None); st=value(e.get('average_st'),.05,.35,None)
+        if None in (win,motor,st): raise ValueError('required pre-race strength/ST/motor input missing')
+        raw=(win-5.3)*.35+(local-win)*.10+(motor-33)*.012+(.16-st)*4-.22*value(e.get('flying'),0,3,0)
+        # Tiny samples on new motors and exhibition ST are not decisive; no hard F exclusion.
+        speed=(mid-float(e['exhibition_time']))*3 if expo else 0
+        start=(.12-float(e['exhibition_st']))*1.3 if expo and float(e['exhibition_st'])>=0 else 0 # Negative exhibition ST is not evidence of a legal quick start.
+        turn,stretch,exit,seen=comment_adjustment(e.get('comment'),cutoff,frozen,day) if use_comments else (0.,0.,0.,False)
+        boats[n]={'course':c,'strength':raw,'speed':speed,'start':start,'turn':turn,'stretch':stretch,'exit':exit,'win':prior[c-1]+raw+speed+start+.65*turn+.14*stretch+.10*exit,'remain':raw*.65+speed*.4+.14*turn+.35*exit}
+        if seen:evidence.append({'lane':n,'turn':turn,'stretch':stretch,'exit':exit,'source':e['comment']['source'],'observed_at':e['comment']['observed_at']})
+    inside=next(n for n,b in boats.items() if b['course']==1)
+    # Each head scenario has its own second/third condition; inner boat failure need not imply disappearance.
+    outcomes=[]
+    for a,b,c in permutations(lanes,3):
+        head,second,third=boats[a],boats[b],boats[c]; outside=head['course']>1
+        v=head['win']
+        if outside:
+            v-=.35*boats[inside]['turn']; v+=.12*head['stretch']
+            # Inner competitor may remain after losing the first mark, not automatic second.
+            v+=.28 if b==inside else 0; v+=.15 if c==inside else 0
+            v+=.14 if second['course']>head['course'] else 0
+        else:
+            v+=.22 if second['course']==2 else 0; v+=.12 if third['course']==2 else 0
+        v+=second['remain']+.30*(6-second['course'])/5+third['remain']*.70+.22*(6-third['course'])/5
+        outcomes.append((f'{a}-{b}-{c}',v))
+    ranked=sorted(outcomes,key=lambda x:(-x[1],x[0])); top=ranked[:points]
+    # Identical uniform virtual budget and point count for each arm; paper only.
+    q,r=divmod(500,points)
+    bets=[{'combination':t,'virtual_yen':100*(q+(i<r))} for i,(t,_) in enumerate(top)]
+    scored=[{'combination':t,'relative_score':round(exp(s-ranked[0][1]),7)} for t,s in ranked]
+    result={'venue':snapshot['venue'],'venue_code':int(snapshot['venue_code']),'race':int(snapshot['race']),'cutoff_jst':snapshot['cutoff_jst'],'frozen_at':snapshot['observed_at'],'phase':'exhibition' if expo else 'provisional','source':f"https://www.boatrace.jp/owpc/pc/race/{'beforeinfo' if expo else 'racelist'}?hd={day.replace('-', '')}&jcd={int(snapshot['venue_code']):02d}&rno={int(snapshot['race'])}",'scenario':('展示確認・独立研究' if expo else '暫定・展示未確認')+'／選手コメント'+str(len(evidence))+'艇','bets':bets,'model_version':VERSION,'research_only':True,'relative_scores_uncalibrated':True,'comment_features':evidence,'venue_evidence_used':venue_used,'ranked_outcomes':scored,'input_sha256':hashlib.sha256(json.dumps(snapshot,sort_keys=True,ensure_ascii=False).encode()).hexdigest()}
+    if expo: result['exhibition']={'observed_at':snapshot['exhibition_observed_at'],'boats':[{'lane':int(e['lane']),'course':c,'st':float(e['exhibition_st']),'time':float(e['exhibition_time'])} for e,c in zip(entries,courses)]}
+    return result
+
+def pair(snapshot, points=8):
+    return {'without_comments':predict(snapshot,use_comments=False,points=points),'with_comments':predict(snapshot,use_comments=True,points=points),'comparison_kind':'isolated_comment_ablation_not_legacy_baseline'}

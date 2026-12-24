@@ -163,7 +163,44 @@ function companionRows(data,day){
  }
  return [...vessels.values()].sort(raceOrder);
 }
-const engine={companionRows,dailyMetrics,money,percent,validDay,validClock,jstDay,jstStamp,cutoffMs,sumBets,validRace,validCombo,frozenStatus,verifiedOfficial,officialOutcome,virtualSettlement,racePhase,normalize,raceOrder,recentCutoff,visibleAroundCutoff,confidenceView,POST_CUTOFF_GRACE_MS};
+
+// Read-only evidence labels. Existing frozen forecast objects are never rewritten.
+function companionEvidence(r){
+ const lane=n=>Number.isInteger(n)&&n>=1&&n<=6;
+ const boatLabel=n=>'①②③④⑤⑥'[n-1]+'号艇';
+ const version=typeof r.model_version==='string'&&/^companion-independent-research-v\d+\.\d+$/.test(r.model_version)?r.model_version.split('-').at(-1):'版未確認';
+ const missing=Array.isArray(r.missing_average_st_lanes)?[...new Set(r.missing_average_st_lanes.filter(lane))]:[];
+ const quality=missing.length?'平均ST欠損：'+missing.map(boatLabel).join('・')+'（'+missing.length+'艇・暫定評価）':'';
+ const scenario=quality?r.scenario.replace(/／平均ST欠損（[^）]*）/g,''):r.scenario;
+ const main=Number(r.bets?.[0]?.combination?.split('-')[0]);
+ const stamp=Date.parse(r.frozen_at);
+ const features=Array.isArray(r.comment_features)?r.comment_features.filter(c=>lane(c?.lane)&&
+  typeof c.source==='string'&&/^https:\/\/nikkansports\.raceyosou\.jp\/boatrace\//.test(c.source)&&
+  Number.isFinite(Date.parse(c.observed_at))&&Date.parse(c.observed_at)<=stamp):[];
+ const commentText=n=>{
+  const c=features.find(c=>c.lane===n);
+  if(!c)return '';
+  return [['turn','操縦・ターン'],['stretch','伸び'],['exit','出足']].map(([k,l])=>c[k]===1?l+'＋':c[k]===-1?l+'−':'').filter(Boolean).join('・');
+ };
+ const facts=n=>{
+  const x=r.phase==='exhibition'&&r.exhibition?.boats?.find(b=>b.lane===n);
+  const parts=[];
+  if(x&&lane(x.course)&&Number.isFinite(x.st)&&Number.isFinite(x.time)){
+   const st=x.st<0?'F.'+Math.round(-x.st*100).toString().padStart(2,'0'):x.st.toFixed(2);
+   parts.push(x.course+'コース／展示ST '+st+'／展示 '+x.time.toFixed(2)+'秒');
+  }
+  const c=commentText(n);if(c)parts.push('コメント分類：'+c);
+  return parts.join('／');
+ };
+ const lead=lane(main)&&facts(main)?'主シナリオ '+boatLabel(main)+'：'+facts(main):'';
+ const a=r.head_scenario_coverage;
+ const alt=a?.alternative_head;
+ const hasAlternative=lane(alt)&&alt!==main&&a?.top_head===main&&Array.isArray(a.added)&&
+  a.added.some(c=>validCombo(c)&&Number(c.split('-')[0])===alt&&r.bets.some(b=>b.combination===c));
+ const other=hasAlternative?'別シナリオ '+boatLabel(alt)+(facts(alt)?'：'+facts(alt):'（モデルによる別展開候補）'):'';
+ return {version,quality,scenario,lead,other};
+}
+const engine={companionEvidence,companionRows,dailyMetrics,money,percent,validDay,validClock,jstDay,jstStamp,cutoffMs,sumBets,validRace,validCombo,frozenStatus,verifiedOfficial,officialOutcome,virtualSettlement,racePhase,normalize,raceOrder,recentCutoff,visibleAroundCutoff,confidenceView,POST_CUTOFF_GRACE_MS};
 root.BoatLabV2=engine;
 if(typeof module==='object'&&module.exports)module.exports=engine;
 if(typeof document==='undefined')return;
@@ -611,13 +648,14 @@ function companion(){
   '<div class="v2-grid v2-water-grid">'+(rows.length?rows.map(r=>{
    const closed=now>=cutoffMs(day,r.cutoff_jst);
    const tag=closed?'closed':r.phase==='exhibition'?'formal':r.phase==='skip'?'shadow':'pending';
+   const e=companionEvidence(r);
    return '<article class="v2-info-tile v2-water-card"><header class="v2-water-card-head"><div><span class="v2-water-track">'+escapeHTML(r.venue)+'</span>'+
     '<h3 aria-label="'+escapeHTML(r.venue)+' '+r.race+'R"><em>'+r.race+'R</em></h3></div>'+
     '<div class="v2-water-clock"><span>'+(closed?'締切済み':'締切予定')+'</span><strong>'+escapeHTML(r.cutoff_jst)+'</strong></div></header>'+
     '<div class="v2-water-meta"><span class="v2-chip '+tag+'">'+label[r.phase]+'</span><span>固定 '+escapeHTML(jstStamp(r.frozen_at))+'</span></div>'+
     (r.bets.length?'<div class="v2-water-ticket-label"><span>3連単 · '+r.bets.length+'点</span><span>仮想配分</span></div>'+
     '<div class="v2-detail-list">'+r.bets.map(b=>'<div class="v2-pick">'+formatPicks(b.combination)+'<strong class="v2-amount">'+money(b.virtual_yen)+'</strong></div>').join('')+'</div>':'')+
-    '<p class="v2-water-reason">'+escapeHTML(r.scenario)+'</p><a class="v2-water-source" href="'+escapeHTML(r.source)+'">BOAT RACE公式の根拠 <span aria-hidden="true">↗</span></a></article>';
+    '<p class="v2-water-reason">'+escapeHTML(e.version+' · '+e.scenario)+'</p>'+[e.quality,e.lead,e.other].filter(Boolean).map(t=>'<p class="v2-water-reason">'+escapeHTML(t)+'</p>').join('')+'<a class="v2-water-source" href="'+escapeHTML(r.source)+'">BOAT RACE公式の根拠 <span aria-hidden="true">↗</span></a></article>';
   }).join(''):'<div class="v2-empty v2-water-empty"><strong>表示できる本命予想はまだありません。</strong><p>未掲載レースは研究予想で穴埋めしません。締切を過ぎた買い目は10分後に非表示になります。</p></div>')+'</div>'+
   '<footer class="v2-water-footer"><span>予想・仮想配分のみ。実投票は行いません。</span><a href="./index.html">研究データは bsystem へ ↗</a></footer></div>';
 }

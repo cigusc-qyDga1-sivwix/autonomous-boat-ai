@@ -188,7 +188,7 @@ assert.match(js,/重量調整/);
 assert.match(html,/studio-v2\.css\?v=20261222-night-water/);
 assert.match(js,/fetch\('\.\/data\/weather-research\/latest\.json'/);
 assert.match(js,/onsiteWeatherCaptureStatus\(\)\+/);
-assert.match(html,/studio-v2\.js\?v=20261222-night-water/);
+assert.match(html,/studio-v2\.js\?v=20261224-companion-evidence/);
 assert.doesNotMatch(html,/cumulative-settlement\.js|cumulative-settlement\.css/);
 assert.doesNotMatch(js,/BoatCumulative|cumulativeResults|refreshCumulative/);
 assert.match(js,/function refreshTodayResults\(force=false\)/);
@@ -256,7 +256,8 @@ for(const [label,fg,bg] of [
 console.log('BOAT LAB 2.0 preview: read-only model boundaries, official only, WCAG text contrast PASS');
 
 test('companion feed only shows the newest verified pre-cutoff record per race',()=>{
- const f=require('../data/companion/2026-12-22.json'),r=f.forecasts[0];
+ const archive=require('../data/companion/2026-12-22.json');
+ const f={...archive,forecasts:archive.forecasts.slice(0,2)},r=f.forecasts[0];
  const rows=(...forecasts)=>v2.companionRows({...f,forecasts},f.event_date);
  assert.equal(rows(...f.forecasts).length,2);
  assert.deepEqual(v2.companionRows(f,'2026-12-21'),[]);
@@ -270,4 +271,28 @@ test('Race Studio is the default and keeps the archive separate',()=>{
  assert.match(js,/class="v2-water-hero"/);
  assert.match(js,/次の締切/);
  assert.match(js,/研究データは bsystem/);
+});
+
+test('companion evidence explains saved observations without rewriting forecasts',()=>{
+ const row={model_version:'companion-independent-research-v1.2',phase:'exhibition',
+  frozen_at:'2026-12-24T18:54:34+09:00',
+  scenario:'展示確認・独立研究／選手コメント6艇／平均ST欠損（5艇・暫定評価）',
+  missing_average_st_lanes:[5],
+  bets:[{combination:'1-3-4'},{combination:'4-1-3'}],
+  head_scenario_coverage:{top_head:1,alternative_head:4,added:['4-1-3']},
+  exhibition:{boats:[{lane:1,course:1,st:.19,time:6.82},{lane:4,course:4,st:.14,time:6.89}]},
+  comment_features:[{lane:4,turn:1,exit:0,stretch:0,source:'https://nikkansports.raceyosou.jp/boatrace/wakamatsu/sp/20261224/4',observed_at:'2026-12-24T18:54:33+09:00'}]};
+ const original=JSON.stringify(row),e=v2.companionEvidence(row);
+ assert.equal(e.version,'v1.2');
+ assert.equal(e.quality,'平均ST欠損：⑤号艇（1艇・暫定評価）');
+ assert.equal(e.scenario,'展示確認・独立研究／選手コメント6艇');
+ assert.match(e.lead,/①号艇：1コース／展示ST 0.19／展示 6.82秒/);
+ assert.match(e.other,/④号艇.*コメント分類：操縦・ターン＋/);
+ assert.equal(JSON.stringify(row),original);
+ const future={...row,comment_features:row.comment_features.map(c=>({...c,observed_at:'2026-12-24T18:55:00+09:00'}))};
+ assert.doesNotMatch(v2.companionEvidence(future).other,/コメント分類/);
+ const noAlt={...row,bets:[row.bets[0]]};
+ assert.equal(v2.companionEvidence(noAlt).other,'');
+ const old={phase:'provisional',scenario:'暫定',bets:[{combination:'1-2-3'}]};
+ assert.deepEqual(v2.companionEvidence(old),{version:'版未確認',quality:'',scenario:'暫定',lead:'',other:''});
 });

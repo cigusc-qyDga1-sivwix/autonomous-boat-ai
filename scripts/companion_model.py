@@ -4,7 +4,7 @@ from itertools import permutations
 from math import exp, isfinite, log
 import hashlib,json,re
 
-VERSION='companion-independent-research-v1.1'
+VERSION='companion-independent-research-v1.2'
 JST=timezone(timedelta(hours=9))
 
 def time(s):
@@ -65,19 +65,23 @@ def predict(snapshot, *, use_comments=True, points=8):
         except (TypeError,ValueError,KeyError): pass
     times=[float(e['exhibition_time']) for e in entries] if expo else []
     mid=sum(times)/6 if expo else 0
-    boats={}; evidence=[]
+    boats={}; evidence=[]; missing_st=[]
     for e,c in zip(entries,courses):
         n=int(e['lane']);
         if prohibited & e.keys(): raise ValueError('observed race outcome inputs not allowed')
         win=value(e.get('national_win_rate'),1,9,None); local=value(e.get('local_win_rate'),1,9,win); motor=value(e.get('motor_2rate'),0,100,None); st=value(e.get('average_st'),.05,.35,None)
-        if None in (win,motor,st): raise ValueError('required pre-race strength/ST/motor input missing')
-        raw=(win-5.3)*.35+(local-win)*.10+(motor-33)*.012+(.16-st)*4-.22*value(e.get('flying'),0,3,0)
+        if None in (win,motor): raise ValueError('required pre-race strength/motor input missing')
+        # Missing average ST is unknown, not an invented measured value.
+        if st is None: missing_st.append(n)
+        st_signal=(.16-st)*4 if st is not None else 0.
+        raw=(win-5.3)*.35+(local-win)*.10+(motor-33)*.012+st_signal-.22*value(e.get('flying'),0,3,0)
         # Tiny samples on new motors and exhibition ST are not decisive; no hard F exclusion.
         speed=(mid-float(e['exhibition_time']))*3 if expo else 0
         start=(.12-float(e['exhibition_st']))*1.3 if expo and float(e['exhibition_st'])>=0 else 0 # Negative exhibition ST is not evidence of a legal quick start.
         turn,stretch,exit,seen=comment_adjustment(e.get('comment'),cutoff,frozen,day) if use_comments else (0.,0.,0.,False)
         boats[n]={'course':c,'strength':raw,'speed':speed,'start':start,'turn':turn,'stretch':stretch,'exit':exit,'win':prior[c-1]+raw+speed+start+.65*turn+.14*stretch+.10*exit,'remain':raw*.65+speed*.4+.14*turn+.35*exit}
         if seen:evidence.append({'lane':n,'turn':turn,'stretch':stretch,'exit':exit,'source':e['comment']['source'],'observed_at':e['comment']['observed_at']})
+    if len(missing_st)>2: raise ValueError('too many missing average-ST observations')
     inside=next(n for n,b in boats.items() if b['course']==1)
     # Each head scenario has its own second/third condition; inner boat failure need not imply disappearance.
     outcomes=[]
@@ -94,11 +98,31 @@ def predict(snapshot, *, use_comments=True, points=8):
         v+=second['remain']+.30*(6-second['course'])/5+third['remain']*.70+.22*(6-third['course'])/5
         outcomes.append((f'{a}-{b}-{c}',v))
     ranked=sorted(outcomes,key=lambda x:(-x[1],x[0])); top=ranked[:points]
+    # Fixed-budget head-scenario coverage: an alternative is eligible only when
+    # its best complete finishing path is competitive on the original score.
+    # Never automatically expand the point count. Clear single-head fields stay narrow.
+    best_head=ranked[0][0].split('-')[0]
+    alternate=next((x for x in ranked if x[0].split('-')[0]!=best_head),None)
+    coverage=[]
+    if points>=4 and alternate and ranked[0][1]-alternate[1]<=1.5:
+        alt_head=alternate[0].split('-')[0]
+        desired=2 if points>=8 and ranked[0][1]-alternate[1]<=1.15 else 1
+        present=sum(t.split('-')[0]==alt_head for t,_ in top)
+        for choice in (x for x in ranked if x[0].split('-')[0]==alt_head and x not in top):
+            if present>=desired: break
+            replace_index=next((i for i in range(len(top)-1,-1,-1) if top[i][0].split('-')[0]==best_head),None)
+            if replace_index is None or sum(t.split('-')[0]==best_head for t,_ in top)<=1: break
+            top[replace_index]=choice; present+=1; coverage.append(choice[0])
+        top=sorted(top,key=lambda x:(-x[1],x[0]))
     # Identical uniform virtual budget and point count for each arm; paper only.
     q,r=divmod(500,points)
     bets=[{'combination':t,'virtual_yen':100*(q+(i<r))} for i,(t,_) in enumerate(top)]
     scored=[{'combination':t,'relative_score':round(exp(s-ranked[0][1]),7)} for t,s in ranked]
     result={'venue':snapshot['venue'],'venue_code':int(snapshot['venue_code']),'race':int(snapshot['race']),'cutoff_jst':snapshot['cutoff_jst'],'frozen_at':snapshot['observed_at'],'phase':'exhibition' if expo else 'provisional','source':f"https://www.boatrace.jp/owpc/pc/race/{'beforeinfo' if expo else 'racelist'}?hd={day.replace('-', '')}&jcd={int(snapshot['venue_code']):02d}&rno={int(snapshot['race'])}",'scenario':('展示確認・独立研究' if expo else '暫定・展示未確認')+'／選手コメント'+str(len(evidence))+'艇','bets':bets,'model_version':VERSION,'research_only':True,'relative_scores_uncalibrated':True,'comment_features':evidence,'venue_evidence_used':venue_used,'ranked_outcomes':scored,'input_sha256':hashlib.sha256(json.dumps(snapshot,sort_keys=True,ensure_ascii=False).encode()).hexdigest()}
+    result['head_scenario_coverage']={'added':coverage,'top_head':int(best_head),'alternative_head':int(alternate[0].split('-')[0]) if alternate else None,'log_score_gap':round(ranked[0][1]-alternate[1],4) if alternate else None}
+    result['missing_average_st_lanes']=missing_st
+    result['data_quality']='provisional_missing_average_st' if missing_st else ('exhibition' if expo else 'provisional')
+    if missing_st: result['scenario']+='／平均ST欠損（'+','.join(map(str,missing_st))+'艇・暫定評価）'
     if expo: result['exhibition']={'observed_at':snapshot['exhibition_observed_at'],'boats':[{'lane':int(e['lane']),'course':c,'st':float(e['exhibition_st']),'time':float(e['exhibition_time'])} for e,c in zip(entries,courses)]}
     return result
 

@@ -24,6 +24,19 @@ class TestResearch(unittest.TestCase):
         x=self.fixture(); x['entries'][3]['comment']=dict(text='足は普通。伸びがいい人には行かれる。出足は悪くない。',source='https://example.org',observed_at='2026-12-24T09:00:00+09:00')
         c=predict(x)['comment_features'][0];self.assertEqual(c['stretch'],-1);self.assertEqual(c['exit'],1)
         x['entries'][3]['comment']['text']='伸びがいい。';self.assertEqual(predict(x)['comment_features'][0]['stretch'],1)
+    def test_missing_average_st_flag_and_no_input_imputation(self):
+        x=self.fixture();x['entries'][5]['average_st']=None; before=copy.deepcopy(x);p=predict(x)
+        self.assertEqual(x,before);self.assertEqual(p['missing_average_st_lanes'],[6])
+        self.assertEqual(p['data_quality'],'provisional_missing_average_st');self.assertIn('平均ST欠損',p['scenario'])
+        self.assertEqual(p['phase'],'exhibition');self.assertEqual(sum(e['virtual_yen'] for e in p['bets']),50000)
+        x['entries'][4]['average_st']=None;x['entries'][3]['average_st']=None
+        self.assertRaises(ValueError,predict,x)
+    def test_head_scenario_respects_gap_and_budget(self):
+        x=self.fixture();p=predict(x,points=8);self.assertGreaterEqual(len({b['combination'][0] for b in p['bets']}),2)
+        self.assertEqual(len(p['bets']),8);self.assertEqual(sum(b['virtual_yen'] for b in p['bets']),50000)
+        x['entries'][0].update(national_win_rate=8.5,local_win_rate=8.5,motor_2rate=75,average_st=.07,exhibition_time=6.60)
+        for e in x['entries'][1:]:e.update(national_win_rate=3.5,local_win_rate=3.5,motor_2rate=15,average_st=.25,exhibition_time=6.99)
+        p=predict(x,points=8);self.assertEqual(p['head_scenario_coverage']['added'],[]);self.assertEqual({b['combination'][0] for b in p['bets']},{'1'})
     def test_invalid(self):
         x=self.fixture(); x['entries'][1]['course']=1; self.assertRaises(ValueError,predict,x)
 if __name__=='__main__':unittest.main()

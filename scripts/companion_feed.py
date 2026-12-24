@@ -5,11 +5,14 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.parse import urlsplit, parse_qs
-from .companion_model import predict, pair
+from .companion_model import predict, pair, VERSION
 JST=timezone(timedelta(hours=9))
 SCHEMA="boatlab.companion.v1"
 HISTORY="boatlab.companion.history.v1"
 MARGIN=timedelta(minutes=5)
+# The workflow still enforces a strict >3-minute pre-push gate. Give a
+# newly available exhibition a one-minute wider intake window only.
+EXHIBITION_MARGIN=timedelta(minutes=4)
 # Only public reporting sources that have been verified or explicitly permitted.
 NIKKAN={18:"tokuyama",20:"wakamatsu"}
 def stamp(v):
@@ -89,7 +92,7 @@ def adapt(ledger,now):
             code,race=int(r['venue_code']),int(r['race'])
             if code==3 or r.get('official_withdrawal') or not 1<=race<=12:continue
             deadline=stamp(day+'T'+r.get('current_cutoff_jst',r['cutoff_jst'])+':00+09:00')
-            if deadline-now<=MARGIN or deadline-now>timedelta(hours=3): continue
+            if deadline-now<=EXHIBITION_MARGIN or deadline-now>timedelta(hours=3): continue
             candidates=[]
             for v in r.get('versions',[]):
                 t=stamp(v['frozen_at_utc'])
@@ -97,6 +100,7 @@ def adapt(ledger,now):
                     candidates.append((t,v))
             if not candidates:continue
             t,v=max(candidates,key=lambda x:(x[1]['phase']=='exhibition',x[0]))
+            if deadline-now <= (EXHIBITION_MARGIN if v['phase']=='exhibition' else MARGIN):continue
             baseline=ticketset(v.get('bets'))
             if not baseline:continue
             entries=[]
@@ -123,12 +127,13 @@ def build(ledger,history,existing,now,comment_fetch=fetch_comments,clock=lambda:
         for (s,sha,base_at,baseline,model),f in zip(pending,futures):
             comments=f.result() if f else {}
             n=clock(); deadline=stamp(day+'T'+s['cutoff_jst']+':00+09:00')
-            if today(n)!=day or deadline-n<=MARGIN:continue
+            margin=EXHIBITION_MARGIN if 'exhibition_observed_at' in s else MARGIN
+            if today(n)!=day or deadline-n<=margin:continue
             s['observed_at']=n.isoformat()
             for e in s['entries']:
                 if e['lane'] in comments:e['comment']=comments[e['lane']]
             # Deduplicate repeated observations (timestamps do not themselves constitute improvement).
-            marker=hashlib.sha256(json.dumps([sha,[(i,c.get('text')) for i,c in sorted(comments.items())]],ensure_ascii=False).encode()).hexdigest()
+            marker=hashlib.sha256(json.dumps([VERSION,sha,[(i,c.get('text')) for i,c in sorted(comments.items())]],ensure_ascii=False).encode()).hexdigest()
             k=key(s);prior=last.get(k)
             if prior and (prior['marker']==marker or (prior['forecast']['phase']=='exhibition' and 'exhibition_observed_at' not in s)):continue
             if prior and prior['source_sha256']==sha and prior['forecast'].get('comment_features') and not comments:continue

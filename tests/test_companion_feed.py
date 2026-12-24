@@ -25,6 +25,20 @@ class TestFeed(unittest.TestCase):
         now=datetime.fromisoformat(DAY+'T08:39:00+09:00')
         self.assertFalse(adapt(doc,now))
         self.assertFalse(build(doc,h,p,NOW,lambda *args:{},lambda:now)[0]['forecasts'])
+    def test_exhibition_only_intake_extension(self):
+        doc=fixture();h,p=empty();v=doc['race_records']['18-1']['versions'][0];v['phase']='exhibition';v['frozen_at_utc']=DAY+'T08:38:05+09:00'
+        for e in v['racers']:e.update(exhibition_st=.11,exhibition_time=6.8)
+        n=datetime.fromisoformat(DAY+'T08:38:30+09:00')
+        pub,h=build(doc,h,p,n,lambda *args:{},lambda:n)
+        self.assertEqual(pub['forecasts'][0]['phase'],'exhibition')
+        self.assertEqual(len(h['records']),1)
+        n=datetime.fromisoformat(DAY+'T08:39:00+09:00');self.assertFalse(adapt(doc,n))
+        self.assertFalse(build(doc,*empty(),n,lambda *args:{},lambda:n)[0]['forecasts'])
+    def test_missing_st_still_generates_provisional(self):
+        doc=fixture();h,p=empty();doc['race_records']['18-1']['versions'][0]['racers'][5]['average_start_timing']=None
+        pub,h=build(doc,h,p,NOW,lambda *args:{},lambda:NOW)
+        self.assertEqual(pub['forecasts'][0]['missing_average_st_lanes'],[6])
+        self.assertEqual(len(h['records']),1)
     def test_invalid_snapshot(self):
         doc=fixture();doc['race_records']['18-1']['versions'][0]['frozen_at_utc']='2026-12-24T08:44:00+09:00'
         self.assertFalse(adapt(doc,NOW))
@@ -45,4 +59,6 @@ class TestCompare(unittest.TestCase):
         out=compare(h,d,{key:'2026-12-24T08:25:00+09:00'})
         self.assertEqual(out['paired'],1)
         self.assertEqual(out['arms']['legacy']['return'],75000)
+        self.assertEqual(out['by_model_version'][pub['forecasts'][0]['model_version']]['paired'],1)
+        self.assertEqual(out['by_model_version'][pub['forecasts'][0]['model_version']]['arms']['legacy']['head_miss'],0)
         self.assertEqual(compare(h,d,{key:'2026-12-24T08:44:00+09:00'})['paired'],0)

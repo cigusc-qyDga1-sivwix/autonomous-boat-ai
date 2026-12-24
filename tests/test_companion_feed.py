@@ -59,4 +59,6 @@ class TestCompare(unittest.TestCase):
         out=compare(h,d,{key:'2026-12-24T08:25:00+09:00'})
         self.assertEqual(out['paired'],1)
         self.assertEqual(out['arms']['legacy']['return'],75000)
+        self.assertEqual(out['by_model_version'][pub['forecasts'][0]['model_version']]['paired'],1)
+        self.assertEqual(out['by_model_version'][pub['forecasts'][0]['model_version']]['arms']['legacy']['head_miss'],0)
         self.assertEqual(compare(h,d,{key:'2026-12-24T08:44:00+09:00'})['paired'],0)

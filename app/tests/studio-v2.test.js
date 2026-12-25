@@ -188,7 +188,7 @@ assert.match(js,/重量調整/);
 assert.match(html,/studio-v2\.css\?v=20261222-night-water/);
 assert.match(js,/fetch\('\.\/data\/weather-research\/latest\.json'/);
 assert.match(js,/onsiteWeatherCaptureStatus\(\)\+/);
-assert.match(html,/studio-v2\.js\?v=20261224-companion-evidence/);
+assert.match(html,/studio-v2\.js\?v=20261226-independent-results/);
 assert.doesNotMatch(html,/cumulative-settlement\.js|cumulative-settlement\.css/);
 assert.doesNotMatch(js,/BoatCumulative|cumulativeResults|refreshCumulative/);
 assert.match(js,/function refreshTodayResults\(force=false\)/);
@@ -295,4 +295,19 @@ test('companion evidence explains saved observations without rewriting forecasts
  assert.equal(v2.companionEvidence(noAlt).other,'');
  const old={phase:'provisional',scenario:'暫定',bets:[{combination:'1-2-3'}]};
  assert.deepEqual(v2.companionEvidence(old),{version:'版未確認',quality:'',scenario:'暫定',lead:'',other:''});
+});
+
+test('independent settlement reconciles the published paired archive, not the formal audit',()=>{
+ const report=require('../data/companion-results/2026-12-25.json');
+ const summary=v2.companionSettlement(report,'2026-12-25');
+ assert.equal(summary.rows.length,152);assert.equal(summary.stake,7600000);
+ assert.equal(summary.independent,7401680);assert.equal(summary.independentHits,84);
+ assert.equal(summary.legacy,4646800);assert.equal(summary.legacyHits,62);
+ assert.equal(summary.generated,168);assert.equal(summary.excluded,16);
+ assert.equal(v2.companionSettlement(report,'2026-12-26'),null);
+ const tampered=JSON.parse(JSON.stringify(report));tampered.rows[0].independent_payout_yen++;
+ assert.equal(v2.companionSettlement(tampered,'2026-12-25'),null);
+ const late=JSON.parse(JSON.stringify(report));late.rows[0].readback_at='2026-12-26T00:00:00Z';
+ assert.equal(v2.companionSettlement(late,'2026-12-25'),null);
+ assert.match(html,/独立版成績/);assert.match(js,/data\/companion-results\//);
 });

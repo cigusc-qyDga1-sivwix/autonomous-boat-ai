@@ -200,13 +200,46 @@ function companionEvidence(r){
  const other=hasAlternative?'別シナリオ '+boatLabel(alt)+(facts(alt)?'：'+facts(alt):'（モデルによる別展開候補）'):'';
  return {version,quality,scenario,lead,other};
 }
-const engine={companionEvidence,companionRows,dailyMetrics,money,percent,validDay,validClock,jstDay,jstStamp,cutoffMs,sumBets,validRace,validCombo,frozenStatus,verifiedOfficial,officialOutcome,virtualSettlement,racePhase,normalize,raceOrder,recentCutoff,visibleAroundCutoff,confidenceView,POST_CUTOFF_GRACE_MS};
+
+/* Independent settlement: no fallback to the legacy formal audit. Reports are
+   produced only after official payout and actual pre-cutoff readback verification. */
+function companionSettlement(data,day){
+ if(data?.schema!=='boatlab.companion-settlement.v1'||data.event_date!==day||!validDay(day)||
+  data.status!=='final'||data.source!=='official payout + verified pre-cutoff publication readback'||
+  data.official_url!=='https://www.boatrace.jp/owpc/pc/race/pay?hd='+day.replaceAll('-','')||
+  !Number.isFinite(Date.parse(data.reviewed_at))||!Number.isSafeInteger(data.generated)||data.generated<0||
+  !Array.isArray(data.rows)||data.rows.length>300)return null;
+ const keys=['cancelled','void_trifecta','refund','cutoff_mismatch','other'];
+ const excluded=keys.map(k=>data.excluded?.[k]??0);
+ if(excluded.some(n=>!Number.isSafeInteger(n)||n<0)||data.rows.length+excluded.reduce((a,b)=>a+b,0)!==data.generated)return null;
+ const seen=new Set(),sum={independent:0,legacy:0,independentHits:0,legacyHits:0};
+ for(const r of data.rows){
+  const k=r.venue_code+'|'+r.race,cut=cutoffMs(day,r.cutoff_jst),freeze=Date.parse(r.frozen_at),read=Date.parse(r.readback_at);
+  if(!Number.isInteger(r.venue_code)||r.venue_code<1||r.venue_code>24||!Number.isInteger(r.race)||r.race<1||r.race>12||
+   typeof r.venue!=='string'||!r.venue.trim()||r.venue.length>20||seen.has(k)||!validCombo(r.finish)||
+   !Number.isSafeInteger(r.payout_per_100)||r.payout_per_100<100||
+   !['provisional','exhibition'].includes(r.phase)||!/^companion-independent-research-v\d+\.\d+$/.test(r.model_version)||
+   !/^[a-f0-9]{40}$/.test(r.publication_commit)||!/^[a-f0-9]{64}$/.test(r.input_sha256)||
+   !/^[a-f0-9]{64}$/.test(r.source_sha256)||!Number.isFinite(cut)||!Number.isFinite(freeze)||!Number.isFinite(read)||
+   freeze<cutoffMs(day,'00:00')||freeze>read||read>=cut)return null;
+  const good=bs=>Array.isArray(bs)&&bs.length>0&&bs.length<=24&&bs.every(b=>validCombo(b?.combination)&&Number.isSafeInteger(b.virtual_yen)&&b.virtual_yen>0&&b.virtual_yen%100===0)&&
+    new Set(bs.map(b=>b.combination)).size===bs.length&&bs.reduce((s,b)=>s+b.virtual_yen,0)===50000;
+  if(!good(r.independent_bets)||!good(r.legacy_bets)||r.independent_bets.length!==r.legacy_bets.length)return null;
+  const amount=bs=>bs.filter(b=>b.combination===r.finish).reduce((s,b)=>s+b.virtual_yen*r.payout_per_100/100,0);
+  const ind=amount(r.independent_bets),old=amount(r.legacy_bets);
+  if(ind!==r.independent_payout_yen||old!==r.legacy_payout_yen||!Number.isSafeInteger(ind)||!Number.isSafeInteger(old))return null;
+  seen.add(k);sum.independent+=ind;sum.legacy+=old;sum.independentHits+=Number(ind>0);sum.legacyHits+=Number(old>0);
+ }
+ return {day,rows:data.rows,generated:data.generated,excluded:excluded.reduce((a,b)=>a+b,0),stake:data.rows.length*50000,reviewed:data.reviewed_at,official:data.official_url,...sum};
+}
+
+const engine={companionSettlement,companionEvidence,companionRows,dailyMetrics,money,percent,validDay,validClock,jstDay,jstStamp,cutoffMs,sumBets,validRace,validCombo,frozenStatus,verifiedOfficial,officialOutcome,virtualSettlement,racePhase,normalize,raceOrder,recentCutoff,visibleAroundCutoff,confidenceView,POST_CUTOFF_GRACE_MS};
 root.BoatLabV2=engine;
 if(typeof module==='object'&&module.exports)module.exports=engine;
 if(typeof document==='undefined')return;
 
 const $=id=>document.getElementById(id);
-const state={companion:null,companionBusy:false,tab:'companion',forecastFilter:'formal',scope:'upcoming',venue:'全場',search:'',shown:20,resultShown:20,weatherVenue:'',data:null,audit:null,buyShadow:null,windEvidence:null,previewEvidence:null,source:'Pages',loading:false,requestId:0};
+const state={resultModel:'independent',companionResultDay:null,companionResultBusy:null,companionResults:{},companion:null,companionBusy:false,tab:'companion',forecastFilter:'formal',scope:'upcoming',venue:'全場',search:'',shown:20,resultShown:20,weatherVenue:'',data:null,audit:null,buyShadow:null,windEvidence:null,previewEvidence:null,source:'Pages',loading:false,requestId:0};
 const ticketPolicy=root.BoatTicketPolicy;
 let toastTimeout=null;
 function toast(message){
@@ -457,7 +490,7 @@ async function refreshTodayResults(force=false){
  })();
  return dailyRefreshPromise;
 }
-function results(){
+function legacyResults(){
  const today=isToday(),a=today?validAudit():null,o=today?resultMetrics():null;
  const provisional=today?dailyMetrics(a,jstDay(),'provisional'):null;
  const settled=allRaces().map(r=>({r,out:officialOutcome(r,state.data)})).filter(x=>x.out);
@@ -509,6 +542,54 @@ function results(){
   '公式3連単配当は100円あたり。各レースの仮想払戻と収支は保存済み買い目の配分で算出。金額が検証不能なら算定保留とし、実投票の収支とは区別します。'+
   '除外条件や返還の扱いが異なるため、一覧表示件数と正式成績の母数は一致するとは限りません。</div>';
 }
+
+function companionResultDate(){
+ return state.companionResultDay||jstDay(new Date(Date.now()-86400000));
+}
+async function refreshCompanionResults(){
+ const day=companionResultDate();
+ if(state.companionResultBusy===day)return;
+ state.companionResultBusy=day;
+ if(state.tab==='results'&&state.resultModel==='independent')render();
+ const path='data/companion-results/'+day+'.json';
+ try{
+  for(const url of ['https://raw.githubusercontent.com/cigusc-qyDga1-sivwix/autonomous-boat-ai/main/app/'+path,'./'+path]){
+   try{
+    const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(5000)});
+    if(!response.ok)continue;
+    const verified=companionSettlement(await response.json(),day);
+    if(verified){state.companionResults[day]=verified;break;}
+   }catch{}
+  }
+ }finally{
+  if(state.companionResultBusy===day)state.companionResultBusy=null;
+  if(state.tab==='results'&&state.resultModel==='independent')render();
+ }
+}
+function results(){
+ if(state.resultModel==='legacy')return '<div class="v2-alert is-neutral">従来版（bsystem）の正式成績を表示中。独立版の予想・成績とは別です。 <button class="v2-secondary-btn" data-result-model="independent">独立版へ戻る</button></div>'+ (state.data?legacyResults():'<div class="v2-empty">従来版のデータを取得中です。</div>');
+ const day=companionResultDate(),o=state.companionResults[day],n=o?.rows.length||0;
+ const pnl=x=>(x>=0?'+':'')+money(x);
+ const settled=o?o.rows.slice().sort((a,b)=>b.independent_payout_yen-a.independent_payout_yen):[];
+ return title('INDEPENDENT SETTLEMENT','相棒独立版の結果・収支','本命予想と同じ独立モデルの締切前証拠を公式結果と照合。仮想研究のみ。')+
+ '<div class="v2-filters"><label class="v2-filter-label">集計日 <input id="companion-result-date" type="date" value="'+escapeHTML(day)+'" max="'+jstDay()+'"></label>'+
+ '<button class="v2-secondary-btn" data-action="refresh-companion-results">↻ 独立版の成績を更新</button>'+
+ '<button class="v2-secondary-btn" data-result-model="legacy">従来版の正式成績へ</button></div>'+
+ (!o?'<div class="v2-empty"><strong>'+escapeHTML(day)+' の独立版確定成績は'+(state.companionResultBusy===day?'確認中です。':'未公開です。')+'</strong><p>締切前の読戻し証拠と公式払戻を確認できた日だけ表示します。従来版を代用せず、未確定を0円としません。</p></div>':
+ '<section class="v2-daily"><div class="v2-daily-head"><div><span class="v2-overline">FINAL · VERIFIED</span><h2>'+escapeHTML(day)+' 独立版（同条件比較）</h2><p>保存'+o.generated+'R、比較'+n+'R、除外'+o.excluded+'R。中止・不成立・返還・締切不一致等を除く。</p></div></div>'+
+ '<div class="v2-metrics">'+metric('独立版 的中率',percent(n?o.independentHits/n:0),o.independentHits+' / '+n+'R')+
+ metric('独立版 仮想回収率',percent(o.stake?o.independent/o.stake:0),'仮想払戻 ÷ 仮想投資')+
+ metric('仮想投資',money(o.stake),'同条件で両版同額')+
+ metric('独立版 仮想払戻',money(o.independent),'締切前固定分')+
+ metric('独立版 仮想収支',pnl(o.independent-o.stake),'払戻 − 投資',o.independent>=o.stake?'primary':'warning')+
+ metric('従来版 比較回収率',percent(o.stake?o.legacy/o.stake:0),o.legacyHits+' / '+n+'R・払戻 '+money(o.legacy))+'</div>'+
+ '<p class="v2-subtle">従来版は独立版と同じ元カード・同じ点数・同じ仮想5万円で比較。従来版単独の正式成績とは一致しない場合があります。確認：'+escapeHTML(jstStamp(o.reviewed))+'。<a href="'+escapeHTML(o.official)+'">公式払戻</a></p></section>'+
+ '<div class="v2-section-heading"><div><h2>レース別の照合結果（'+n+'R）</h2><p>発走前に保存した独立版原本・仮想払戻。金額順。</p></div></div>'+
+ '<div class="v2-results-list">'+settled.map(r=>'<article class="v2-result-card"><div class="v2-result-head"><div class="v2-result-name">'+escapeHTML(r.venue)+' '+r.race+'R <span class="v2-chip '+(r.independent_payout_yen?'hit':'miss')+'">'+(r.independent_payout_yen?'的中':'不的中')+'</span></div><div class="v2-result-outcome">'+escapeHTML(r.finish)+'</div></div>'+
+ '<p>公式100円払戻 '+money(r.payout_per_100)+' ・ 独立 '+money(r.independent_payout_yen)+' ・ 従来 '+money(r.legacy_payout_yen)+'</p>'+
+ '<details><summary>独立版の固定記録</summary><p>'+escapeHTML(r.model_version)+' · '+escapeHTML(r.phase)+' · 固定 '+escapeHTML(jstStamp(r.frozen_at))+'</p><div class="v2-detail-list">'+r.independent_bets.map(b=>'<div class="v2-pick">'+formatPicks(b.combination)+'<strong>'+money(b.virtual_yen)+'</strong></div>').join('')+'</div><a href="https://github.com/cigusc-qyDga1-sivwix/autonomous-boat-ai/commit/'+r.publication_commit+'">締切前読戻しの根拠</a></details></article>').join('')+'</div>');
+}
+
 function dailyLearning(){
  const a=validAudit(),review=a?.head_focus_learning,formal=review?.formal;
  const legacy=a?.learned_formal_comparison;
@@ -679,12 +760,13 @@ async function loadCompanion(){
  }finally{state.companionBusy=false;if(state.tab==='companion')render();}
 }
 function render(){
- if(!state.data&&state.tab!=='companion')return;
+ if(!state.data&&!['companion','results'].includes(state.tab))return;
  const main=$('content');
  const pages={companion,home,forecasts,results,research};
  main.innerHTML=pages[state.tab]();
  updateNav();
  if(state.tab==='companion'){const ready=state.companion?.event_date===jstDay();signal(ready?'本命予想を表示':'本命予想の公開待ち',ready?'current':'');return;}
+ if(state.tab==='results'&&state.resultModel==='independent'){signal('独立版・公式照合');return;}
  signal(isToday()?(state.source==='GitHub main'?'GitHub最新台帳':'発走前記録を表示'):'過去の記録',isToday()?'current':'');
 }
 function openRace(index){
@@ -789,9 +871,9 @@ async function load(){
   }
   if(!isToday()||state.data.forecast_races.every(r=>!visibleAroundCutoff(r,state.data.event_date,nowMs())))state.scope='all';
   render();
-  if(state.tab==='results')void refreshTodayResults();
+  if(state.tab==='results'&&state.resultModel==='legacy')void refreshTodayResults();
  }catch(error){
-  if(state.tab==='companion')return; // The separate research ledger cannot set the companion's status.
+  if(state.tab==='companion'||(state.tab==='results'&&state.resultModel==='independent'))return; // Legacy data cannot override independent tabs.
   if(!state.data){
    $('content').innerHTML='<div class="v2-empty" role="alert"><strong>固定予想の取得に失敗しました。</strong>'+
     escapeHTML(error.message)+'。古い予想やダミー値を新しいデータとして表示しません。'+
@@ -805,6 +887,9 @@ async function load(){
 document.addEventListener('click',event=>{
  const target=event.target;
  if(!(target instanceof Element))return;
+ const resultModel=target.closest('[data-result-model]');
+ if(resultModel){state.resultModel=resultModel.dataset.resultModel==='legacy'?'legacy':'independent';render();if(state.resultModel==='independent')void refreshCompanionResults();else {void load();void refreshTodayResults();}return;}
+ if(target.closest('[data-action="refresh-companion-results"]')){void refreshCompanionResults();return;}
  if(target.closest('[data-action="refresh-todays-results"]')){void refreshTodayResults(true);return;}
  const tab=target.closest('[data-tab]');
  if(tab){
@@ -812,7 +897,7 @@ document.addEventListener('click',event=>{
   if(!['companion','home','forecasts','results','research'].includes(next))return;
   state.tab=next;
   if(tab.dataset.showAll==='true')state.scope='all';
-  state.shown=20;render();if(next==='results')void refreshTodayResults();window.scrollTo({top:0,behavior:'instant'});$('content').focus();return;
+  state.shown=20;render();if(next==='results'){state.resultModel==='independent'?void refreshCompanionResults():void refreshTodayResults();}window.scrollTo({top:0,behavior:'instant'});$('content').focus();return;
  }
  const filter=target.closest('[data-forecast-filter]');
  if(filter){
@@ -834,6 +919,7 @@ document.addEventListener('click',event=>{
  if(target.closest('[data-retry]')){void load();}
 });
 document.addEventListener('change',e=>{
+ if(e.target?.id==='companion-result-date'&&validDay(e.target.value)&&e.target.value<=jstDay()){state.companionResultDay=e.target.value;render();void refreshCompanionResults();return;}
  if(e.target?.id==='venue-filter'){
   state.venue=e.target.value;state.shown=20;render();
  }
@@ -850,7 +936,7 @@ document.addEventListener('input',e=>{
   if(next){next.focus();try{next.setSelectionRange(pos,pos)}catch{}}
  }
 });
-$('refresh').addEventListener('click',()=>{if(state.tab==='companion')void loadCompanion();else void load();});
+$('refresh').addEventListener('click',()=>{if(state.tab==='companion')void loadCompanion();else if(state.tab==='results'&&state.resultModel==='independent')void refreshCompanionResults();else void load();});
 $('race-dialog').addEventListener('click',event=>{
  if(event.target===$('race-dialog'))$('race-dialog').close();
 });
@@ -861,10 +947,10 @@ setInterval(()=>{if(!document.hidden)void loadCompanion()},60000);
 setInterval(()=>{if(!document.hidden&&!state.loading)void load()},300000);
 setInterval(()=>{if(!document.hidden)void pollCanonicalForecast()},60000);
 setInterval(()=>{if(!document.hidden&&state.data)void refreshBuyShadow(state.data.event_date)},60000);
-setInterval(()=>{if(!document.hidden&&state.tab==='results')void refreshTodayResults()},60000);
+setInterval(()=>{if(!document.hidden&&state.tab==='results'&&state.resultModel==='legacy')void refreshTodayResults()},60000);
 setInterval(()=>{if(!document.hidden&&state.data&&['home','forecasts'].includes(state.tab))render()},60000);
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden&&state.tab==='results')void refreshTodayResults();
+ if(!document.hidden&&state.tab==='results'&&state.resultModel==='legacy')void refreshTodayResults();
  if(!document.hidden&&!state.loading)void load();
  if(!document.hidden)void pollCanonicalForecast();
 });

@@ -1,6 +1,6 @@
 {
-  "captured_at_utc": "2026-12-26T07:12:13.611920+00:00",
-  "completed_at_utc": "2026-12-26T07:12:36.431866+00:00",
+  "captured_at_utc": "2026-12-26T07:16:53.037606+00:00",
+  "completed_at_utc": "2026-12-26T07:17:21.396464+00:00",
   "event_date": "2026-12-26",
   "exhibition_similarity_audit": {
     "different_model_baseline_pairs": 76,
@@ -39,11 +39,12 @@
   "original_exhibition_v1_source": {
     "attempted": 2,
     "capture_mode": "research_only",
-    "captured_race_ids": [],
-    "captured_six_boat": 0,
+    "captured_race_ids": [
+      "12-10"
+    ],
+    "captured_six_boat": 1,
     "eligible_targets": 2,
     "failures": {
-      "12-10": "HTTP_403",
       "22-12": "ValueError:ValueError:could not convert string to float: '--.--'; UnicodeDecodeError:'cp932' codec can't decode byte 0x9a in position 41: illegal multibyte"
     },
     "formal_eligibility_requires_same_race_6_names_and_freeze": true,
@@ -56,12 +57,17 @@
     "attempts": [
       {
         "source": "https://raw.githubusercontent.com/boatraceopenapi/api/gh-pages/docs/v1/2026/20261226.json",
-        "status": "OK",
-        "updated": 2
+        "status": "HTTPError"
       },
       {
         "source": "https://boatraceopenapi.github.io/api/v1/2026/20261226.json",
         "status": "OK",
+        "updated": 0
+      },
+      {
+        "race_id": "24-1",
+        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261226&jcd=24&rno=1",
+        "status": "TimeoutError",
         "updated": 0
       },
       {
@@ -71,20 +77,40 @@
         "updated": 0
       },
       {
-        "race_id": "24-2",
-        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261226&jcd=24&rno=2",
+        "race_id": "15-4",
+        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261226&jcd=15&rno=4",
         "status": "TimeoutError",
         "updated": 0
       }
     ],
     "early_first_race_pass": {
-      "attempts": [],
+      "attempts": [
+        {
+          "source": "https://raw.githubusercontent.com/boatraceopenapi/api/gh-pages/docs/v1/2026/20261226.json",
+          "status": "HTTPError"
+        },
+        {
+          "source": "https://boatraceopenapi.github.io/api/v1/2026/20261226.json",
+          "status": "OK",
+          "updated": 0
+        },
+        {
+          "race_id": "24-1",
+          "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261226&jcd=24&rno=1",
+          "status": "TimeoutError",
+          "updated": 0
+        }
+      ],
       "expired_ids": [],
       "first_only": true,
-      "remaining": 0,
-      "remaining_ids": [],
-      "target_count": 0,
-      "target_ids": [],
+      "remaining": 1,
+      "remaining_ids": [
+        "24-1"
+      ],
+      "target_count": 1,
+      "target_ids": [
+        "24-1"
+      ],
       "updated": []
     },
     "expired_ids": [],
@@ -93,22 +119,19 @@
       "formal_input": false,
       "status": "NO_TARGET"
     },
-    "remaining": 2,
+    "remaining": 3,
     "remaining_ids": [
       "7-4",
-      "24-2"
+      "15-4",
+      "24-1"
     ],
-    "target_count": 4,
+    "target_count": 3,
     "target_ids": [
       "7-4",
-      "12-10",
-      "22-12",
-      "24-2"
+      "15-4",
+      "24-1"
     ],
-    "updated": [
-      "12-10",
-      "22-12"
-    ]
+    "updated": []
   },
   "schema": "boatlabs.forecast_capture.v1",
   "status": "completed"

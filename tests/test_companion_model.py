@@ -37,6 +37,27 @@ class TestResearch(unittest.TestCase):
         x['entries'][0].update(national_win_rate=8.5,local_win_rate=8.5,motor_2rate=75,average_st=.07,exhibition_time=6.60)
         for e in x['entries'][1:]:e.update(national_win_rate=3.5,local_win_rate=3.5,motor_2rate=15,average_st=.25,exhibition_time=6.99)
         p=predict(x,points=8);self.assertEqual(p['head_scenario_coverage']['added'],[]);self.assertEqual({b['combination'][0] for b in p['bets']},{'1'})
+    def test_rookie_and_measured_late_st(self):
+        x=self.fixture(); x['entries'][5]['national_win_rate']=.92
+        x['entries'][2]['exhibition_st']=.59; x['entries'][3]['exhibition_st']=.71
+        x['entries'][0]['course']=2; x['entries'][1]['course']=1
+        before=copy.deepcopy(x); p=predict(x)
+        self.assertEqual(x,before); self.assertEqual(p['phase'],'exhibition')
+        self.assertEqual([b['st'] for b in p['exhibition']['boats']][2:4],[.59,.71])
+        self.assertEqual(p['exhibition']['boats'][0]['course'],2)
+        self.assertEqual(len(p['ranked_outcomes']),120)
+        self.assertEqual(sum(t['virtual_yen'] for t in p['bets']),50000)
+        x['entries'][2]['exhibition_st']=.50; x['entries'][3]['exhibition_st']=.50
+        self.assertEqual(predict(x)['ranked_outcomes'],p['ranked_outcomes'])
+        x['entries'][2]['exhibition_st']=-.59; q=predict(x)
+        self.assertEqual(q['exhibition']['boats'][2]['st'],-.59)
+        x['entries'][2]['exhibition_st']=.12
+        self.assertEqual(predict(x)['ranked_outcomes'],q['ranked_outcomes'])
+        x['entries'][2]['exhibition_st']=None
+        self.assertEqual(predict(x)['phase'],'provisional')
+        for bad in (-.01,10.01,None,float('nan')):
+            x['entries'][5]['national_win_rate']=bad
+            self.assertRaises(ValueError,predict,x)
     def test_invalid(self):
         x=self.fixture(); x['entries'][1]['course']=1; self.assertRaises(ValueError,predict,x)
 if __name__=='__main__':unittest.main()

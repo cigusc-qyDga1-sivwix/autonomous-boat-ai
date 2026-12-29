@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.parse import urlsplit, parse_qs
 from .companion_model import predict, pair, VERSION
+from . import companion_relative_st as relative
 JST=timezone(timedelta(hours=9))
 SCHEMA="boatlab.companion.v1"
 HISTORY="boatlab.companion.history.v1"
@@ -109,6 +110,8 @@ def adapt(ledger,now):
                 context=(b.get('racer_context') or {}); values=context.get('values') or {}
                 entries.append({'lane':int(b['lane']),'course':int(b['course']), 'name':b.get('name'),'racer_id':b.get('racer_id'),'national_win_rate':b.get('national_win_rate'),'local_win_rate':values.get('local_win'),'motor_2rate':b.get('motor_top_2_percent'),'average_st':b.get('average_start_timing'),'exhibition_st':b.get('exhibition_st') if v['phase']=='exhibition' else None,'exhibition_time':b.get('exhibition_time') if v['phase']=='exhibition' else None})
             s={'event_date':day,'venue':r['venue'],'venue_code':code,'race':race,'cutoff_jst':deadline.strftime('%H:%M'),'observed_at':now.isoformat(),'entries':entries}
+            if day>=relative.ACTIVATE_FROM:
+                for entry,b in zip(entries,v['racers']):entry['average_start_timing_imputed']=b.get('average_start_timing_imputed')
             if v['phase']=='exhibition':s['exhibition_observed_at']=t.isoformat()
             pending.append((s,v['sha256'],t.isoformat(),baseline,v.get('model_version')))
         except (KeyError,ValueError,TypeError): continue
@@ -133,15 +136,33 @@ def build(ledger,history,existing,now,comment_fetch=fetch_comments,clock=lambda:
             for e in s['entries']:
                 if e['lane'] in comments:e['comment']=comments[e['lane']]
             # Deduplicate repeated observations (timestamps do not themselves constitute improvement).
-            marker=hashlib.sha256(json.dumps([VERSION,sha,[(i,c.get('text')) for i,c in sorted(comments.items())]],ensure_ascii=False).encode()).hexdigest()
+            experimental=s['event_date']>=relative.ACTIVATE_FROM and relative.FROZEN_PRIORS['train_through']<s['event_date'] and relative.priors_verified()
+            active_version=relative.DISPLAY_VERSION if experimental else VERSION
+            marker=hashlib.sha256(json.dumps([active_version,sha,[(i,c.get('text')) for i,c in sorted(comments.items())]]+( [relative.PRIORS_SHA256] if experimental else []),ensure_ascii=False).encode()).hexdigest()
             k=key(s);prior=last.get(k)
             if prior and (prior['marker']==marker or (prior['forecast']['phase']=='exhibition' and 'exhibition_observed_at' not in s)):continue
             if prior and prior['source_sha256']==sha and prior['forecast'].get('comment_features') and not comments:continue
             try:
                 p=pair(s,points=len(baseline)); row=p['with_comments']; without=p['without_comments']
+                if experimental:
+                    v13_bets=[dict(b) for b in row['bets']]
+                    v13_hash=row['input_sha256']
+                    row['bets'],st_used,res_used=relative.predict(row,s,s['entries'],relative.FROZEN_PRIORS)
+                    without['bets'],_,_=relative.predict(without,s,s['entries'],relative.FROZEN_PRIORS)
+                    row['model_version']=active_version
+                    row['scenario']+='／試験v1.4（効果未検証・'+('展開補正' if res_used else 'v1.3暫定準拠')+'）'
+                    row['candidate_features']={'relative_average_st':st_used,'inside_residual':res_used,'experimental':True,'priors_train_through':relative.FROZEN_PRIORS['train_through'],'priors_sha256':relative.PRIORS_SHA256}
+                    row['v13_input_sha256']=v13_hash
+                    row['input_sha256']=hashlib.sha256(json.dumps([v13_hash,active_version,relative.PRIORS_SHA256],separators=(',',':')).encode()).hexdigest()
+                    # This was the base model's coverage audit, not the rescored tickets.
+                    row.pop('head_scenario_coverage',None)
             except (ValueError,TypeError,KeyError):continue
             ranked=row.pop('ranked_outcomes',None); without.pop('ranked_outcomes',None)
             record={'marker':marker,'source_sha256':sha,'source_frozen_at':base_at,'baseline_model':model,'baseline_bets':baseline,'forecast':row,'comment_ablation_bets':without['bets'],'benchmark_kind':'same_frozen_card_same_points_same_virtual_budget; comment enrichment may be later','publication_verified':False}
+            if experimental:
+                record['v13_comparison_bets']=v13_bets
+                record['v13_comparison_model']=VERSION
+                record['benchmark_kind']+='; v1.3 same-input comparator, v1.4 experimental'
             records.append(record);last[k]=record;current[k]=row
     return {'schema':SCHEMA,'event_date':day,'forecasts':sorted(current.values(),key=lambda r:(r['cutoff_jst'],key(r)))},{'schema':HISTORY,'event_date':day,'records':records}
 def main():

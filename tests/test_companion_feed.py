@@ -73,3 +73,55 @@ class TestCompare(unittest.TestCase):
         self.assertEqual(out['by_model_version'][pub['forecasts'][0]['model_version']]['paired'],1)
         self.assertEqual(out['by_model_version'][pub['forecasts'][0]['model_version']]['arms']['legacy']['head_miss'],0)
         self.assertEqual(compare(h,d,{key:'2026-12-24T08:44:00+09:00'})['paired'],0)
+
+class TestForwardRelativeST(unittest.TestCase):
+    def future(self):
+        d=fixture();d['event_date']='2026-12-30';v=d['race_records']['18-1']['versions'][0]
+        v['frozen_at_utc']='2026-12-29T23:05:00+00:00';v['phase']='exhibition'
+        for e in v['racers']:e.update(average_start_timing_imputed=False,exhibition_st=.11,exhibition_time=6.8)
+        h,p=empty();h['event_date']=p['event_date']=d['event_date']
+        n=datetime.fromisoformat('2026-12-30T08:20:00+09:00')
+        return d,h,p,n
+    def test_future_experiment_and_comparator(self):
+        from scripts.companion_compare import compare
+        d,h,p,n=self.future();before=copy.deepcopy(d)
+        pub,h=build(d,h,p,n,lambda *args:{},lambda:n);r=pub['forecasts'][0];a=h['records'][0]
+        self.assertEqual(d,before);self.assertEqual(r['model_version'],'companion-independent-research-v1.4')
+        self.assertTrue(r['candidate_features']['experimental']);self.assertTrue(r['candidate_features']['relative_average_st'])
+        self.assertTrue(r['candidate_features']['inside_residual']);self.assertEqual(r['candidate_features']['priors_train_through'],'2026-12-28')
+        self.assertIn('効果未検証',r['scenario']);self.assertEqual(a['v13_comparison_model'],'companion-independent-research-v1.3')
+        self.assertNotEqual(r['input_sha256'],r['v13_input_sha256']);self.assertNotIn('head_scenario_coverage',r)
+        for arm in (r['bets'],a['v13_comparison_bets'],a['baseline_bets'],a['comment_ablation_bets']):
+            self.assertEqual(len(arm),2);self.assertEqual(sum(b['virtual_yen'] for b in arm),50000)
+        p2,h2=build(d,h,pub,n,lambda *args:{},lambda:n);self.assertEqual(p2,pub);self.assertEqual(h2,h)
+        d['race_records']['18-1']['official_pay']={'verified':True,'source':'boatrace_official_pay','finish':'2-1-3','payout_per_100':300}
+        c=compare(h,d,{r['input_sha256']:'2026-12-30T08:25:00+09:00'},)
+        self.assertEqual(c['paired'],1);self.assertEqual(c['experimental_vs_v13']['paired'],1)
+        self.assertEqual(c['experimental_vs_v13']['arms']['v13']['stake'],50000)
+        self.assertEqual(compare(h,d,{r['input_sha256']:'2026-12-30T08:44:00+09:00'})['experimental_vs_v13']['paired'],0)
+    def test_pre_activation_preserves_model(self):
+        d=fixture();h,p=empty();pub,h=build(d,h,p,NOW,lambda *args:{},lambda:NOW)
+        self.assertEqual(pub['forecasts'][0]['model_version'],'companion-independent-research-v1.3')
+        self.assertNotIn('v13_comparison_bets',h['records'][0])
+    def test_provisional_explicit_fallback(self):
+        d,h,p,n=self.future();v=d['race_records']['18-1']['versions'][0];v['phase']='baseline'
+        pub,h=build(d,h,p,n,lambda *args:{},lambda:n);r=pub['forecasts'][0]
+        self.assertFalse(r['candidate_features']['inside_residual']);self.assertIn('v1.3暫定準拠',r['scenario'])
+        self.assertEqual(r['bets'],h['records'][0]['v13_comparison_bets'])
+    def test_invalid_prior_does_not_activate(self):
+        from scripts import companion_relative_st as relative
+        d,h,p,n=self.future(); prior=relative.PRIORS_SHA256
+        try:
+            relative.PRIORS_SHA256='0'*64
+            pub,h=build(d,h,p,n,lambda *args:{},lambda:n)
+            self.assertEqual(pub['forecasts'][0]['model_version'],'companion-independent-research-v1.3')
+            self.assertNotIn('v13_comparison_bets',h['records'][0])
+        finally: relative.PRIORS_SHA256=prior
+    def test_future_prior_rejected(self):
+        from scripts import companion_relative_st as relative
+        from scripts.companion_model import predict
+        from scripts.companion_feed import adapt
+        d,h,p,n=self.future(); s, *_=adapt(d,n)[0]; model=predict(s,points=2)
+        future=copy.deepcopy(relative.FROZEN_PRIORS);future['train_through']='2026-12-30'
+        self.assertRaises(ValueError,relative.predict,model,s,s['entries'],future)
+        self.assertRaises(ValueError,relative.fit,[(model,s,s['entries'],'1-2-3')])

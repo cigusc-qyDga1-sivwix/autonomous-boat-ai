@@ -4,7 +4,7 @@ from itertools import permutations
 from math import exp, isfinite, log
 import hashlib,json,re
 
-VERSION='companion-independent-research-v1.2'
+VERSION='companion-independent-research-v1.3'
 JST=timezone(timedelta(hours=9))
 
 def time(s):
@@ -44,7 +44,7 @@ def predict(snapshot, *, use_comments=True, points=8):
     entries=list(snapshot['entries']); lanes=[int(e['lane']) for e in entries]; courses=[int(e.get('course',e['lane'])) for e in entries]
     if len(entries)!=6 or sorted(lanes)!=list(range(1,7)) or sorted(courses)!=list(range(1,7)): raise ValueError('six unique lanes/courses required')
     if not 1<=points<=24 or not 1<=int(snapshot['race'])<=12 or not 1<=int(snapshot['venue_code'])<=24: raise ValueError('invalid point count')
-    expo=all(value(e.get('exhibition_time'),6,7.999999,None) is not None and value(e.get('exhibition_st'),-.35,.5,None) is not None for e in entries)
+    expo=all(value(e.get('exhibition_time'),6,7.999999,None) is not None and value(e.get('exhibition_st'),-.99,.99,None) is not None for e in entries)
     # Missing partial exhibition treated as wholly provisional, never as verified.
     if expo:
         try: observed=time(snapshot['exhibition_observed_at']); expo=observed<=frozen and observed<cutoff and observed.astimezone(JST).date().isoformat()==day
@@ -69,7 +69,7 @@ def predict(snapshot, *, use_comments=True, points=8):
     for e,c in zip(entries,courses):
         n=int(e['lane']);
         if prohibited & e.keys(): raise ValueError('observed race outcome inputs not allowed')
-        win=value(e.get('national_win_rate'),1,9,None); local=value(e.get('local_win_rate'),1,9,win); motor=value(e.get('motor_2rate'),0,100,None); st=value(e.get('average_st'),.05,.35,None)
+        win=value(e.get('national_win_rate'),0,10,None); local=value(e.get('local_win_rate'),1,9,win); motor=value(e.get('motor_2rate'),0,100,None); st=value(e.get('average_st'),.05,.35,None)
         if None in (win,motor): raise ValueError('required pre-race strength/motor input missing')
         # Missing average ST is unknown, not an invented measured value.
         if st is None: missing_st.append(n)
@@ -77,7 +77,9 @@ def predict(snapshot, *, use_comments=True, points=8):
         raw=(win-5.3)*.35+(local-win)*.10+(motor-33)*.012+st_signal-.22*value(e.get('flying'),0,3,0)
         # Tiny samples on new motors and exhibition ST are not decisive; no hard F exclusion.
         speed=(mid-float(e['exhibition_time']))*3 if expo else 0
-        start=(.12-float(e['exhibition_st']))*1.3 if expo and float(e['exhibition_st'])>=0 else 0 # Negative exhibition ST is not evidence of a legal quick start.
+        # Preserve all measured ST in the published evidence; bound only scoring.
+        # A legitimate late start should not invalidate a complete exhibition.
+        start=(.12-min(.5,float(e['exhibition_st'])))*1.3 if expo and float(e['exhibition_st'])>=0 else 0 # Negative exhibition ST is not evidence of a legal quick start.
         turn,stretch,exit,seen=comment_adjustment(e.get('comment'),cutoff,frozen,day) if use_comments else (0.,0.,0.,False)
         boats[n]={'course':c,'strength':raw,'speed':speed,'start':start,'turn':turn,'stretch':stretch,'exit':exit,'win':prior[c-1]+raw+speed+start+.65*turn+.14*stretch+.10*exit,'remain':raw*.65+speed*.4+.14*turn+.35*exit}
         if seen:evidence.append({'lane':n,'turn':turn,'stretch':stretch,'exit':exit,'source':e['comment']['source'],'observed_at':e['comment']['observed_at']})

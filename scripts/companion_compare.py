@@ -22,6 +22,7 @@ def compare(history,ledger,proof):
     def totals_template():
         return {tag:{'hit':0,'stake':0,'return':0,'head_miss':0} for tag in ['independent','legacy','no_comment']}
     sums=totals_template()
+    v13_pair={'paired':0,'arms':{'independent':{'hit':0,'stake':0,'return':0,'head_miss':0},'v13':{'hit':0,'stake':0,'return':0,'head_miss':0}}}
     versions={}
     n=0;excluded=0
     for key,rec in selected.items():
@@ -42,6 +43,15 @@ def compare(history,ledger,proof):
         if not isinstance(div,int) or div<100 or not isinstance(finish,str):
             excluded+=1;continue
         n+=1
+        comp=rec.get('v13_comparison_bets')
+        if (rec.get('v13_comparison_model')=='companion-independent-research-v1.3' and r.get('model_version')=='companion-independent-research-v1.4'
+            and isinstance(comp,list) and len(comp)==len(r['bets']) and all(isinstance(x,dict) and isinstance(x.get('combination'),str) and type(x.get('virtual_yen')) is int and x['virtual_yen']>0 and x['virtual_yen']%100==0 for x in comp)
+            and len({x['combination'] for x in comp})==len(comp) and sum(x['virtual_yen'] for x in comp)==50000):
+            v13_pair['paired']+=1
+            for tag,bets in [('independent',r['bets']),('v13',comp)]:
+                a=v13_pair['arms'][tag];winning=sum(x['virtual_yen'] for x in bets if x['combination']==finish)
+                a['hit']+=bool(winning);a['stake']+=50000;a['return']+=winning*div//100
+                a['head_miss']+=not any(x['combination'].split('-')[0]==finish.split('-')[0] for x in bets)
         version=r.get('model_version') or 'unknown'
         group=versions.setdefault(version,{'paired':0,'arms':totals_template()})
         group['paired']+=1
@@ -50,10 +60,10 @@ def compare(history,ledger,proof):
             for totals in (sums[tag],group['arms'][tag]):
                 totals['hit']+=bool(winning);totals['stake']+=50000;totals['return']+=winning*div//100
                 totals['head_miss']+=not any(x['combination'].split('-')[0]==finish.split('-')[0] for x in bets)
-    for bucket in [sums]+[g['arms'] for g in versions.values()]:
+    for bucket in [sums,v13_pair['arms']]+[g['arms'] for g in versions.values()]:
         for totals in bucket.values():
             totals['roi']=round(totals['return']/totals['stake'],4) if totals['stake'] else None
-    return {'date':day,'paired':n,'excluded_after_readback':excluded,'without_proof':len({(r['forecast']['venue_code'],r['forecast']['race']) for r in history['records']})-len(selected),'arms':sums,'by_model_version':versions,'caution':'Same frozen source card, points and virtual budget; comment enrichment can be later than legacy freeze. Version cohorts use the latest verified pre-cutoff forecast per race; cohorts need not be the same races. Not a controlled estimate of causal effect. No actual wager.'}
+    return {'date':day,'paired':n,'excluded_after_readback':excluded,'without_proof':len({(r['forecast']['venue_code'],r['forecast']['race']) for r in history['records']})-len(selected),'arms':sums,'by_model_version':versions,'experimental_vs_v13':v13_pair,'caution':'Same frozen source card, points and virtual budget; comment enrichment can be later than legacy freeze. Version cohorts use the latest verified pre-cutoff forecast per race; cohorts need not be the same races. Not a controlled estimate of causal effect. No actual wager.'}
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('history',type=Path);ap.add_argument('ledger',type=Path);ap.add_argument('proof',type=Path);args=ap.parse_args()
     print(json.dumps(compare(*[json.loads(x.read_text()) for x in (args.history,args.ledger,args.proof)]),ensure_ascii=False,indent=2))

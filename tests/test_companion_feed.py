@@ -39,6 +39,17 @@ class TestFeed(unittest.TestCase):
         pub,h=build(doc,h,p,NOW,lambda *args:{},lambda:NOW)
         self.assertEqual(pub['forecasts'][0]['missing_average_st_lanes'],[6])
         self.assertEqual(len(h['records']),1)
+    def test_legal_low_win_rate_and_late_st_published(self):
+        doc=fixture();h,p=empty();v=doc['race_records']['18-1']['versions'][0];v['phase']='exhibition'
+        for e in v['racers']:e.update(exhibition_st=.11,exhibition_time=6.8)
+        v['racers'][5]['national_win_rate']=.92
+        v['racers'][2]['exhibition_st']=.59;v['racers'][3]['exhibition_st']=.71
+        before=copy.deepcopy(doc);pub,h=build(doc,h,p,NOW,lambda *args:{},lambda:NOW)
+        self.assertEqual(doc,before); self.assertEqual(len(pub['forecasts']),1)
+        row=pub['forecasts'][0];self.assertEqual(row['phase'],'exhibition')
+        self.assertEqual([b['st'] for b in row['exhibition']['boats']][2:4],[.59,.71])
+        self.assertEqual(len(row['bets']),2);self.assertEqual(sum(b['virtual_yen'] for b in row['bets']),50000)
+        self.assertEqual(len(h['records']),1)
     def test_invalid_snapshot(self):
         doc=fixture();doc['race_records']['18-1']['versions'][0]['frozen_at_utc']='2026-12-24T08:44:00+09:00'
         self.assertFalse(adapt(doc,NOW))

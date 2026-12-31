@@ -115,6 +115,40 @@ class PagesArtifactTests(unittest.TestCase):
             self.assertIn("data/experiments/research-2026-11-06.json",paths)
             self.assertLess(summary["shipped_bytes"],ARCHIVE_LIMIT_BYTES)
 
+    def test_dated_preview_evidence_is_archived_without_losing_live_or_settlements(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            app, *_ = self.fixture(root)
+            preview = app / "data/exhibition-preview-evidence"
+            preview.mkdir(parents=True)
+            latest = preview / "latest.json"
+            latest.write_bytes(b'{"current":true}' + b" " * (ARCHIVE_LIMIT_BYTES + 1))
+            dated = []
+            for day in range(1, 6):
+                path = preview / f"2026-11-{day:02d}.json"
+                path.write_bytes(b'{"evidence":true}' + b" " * (ARCHIVE_LIMIT_BYTES - 100))
+                dated.append(path)
+            originals = {path: path.read_bytes() for path in [latest, *dated]}
+            for folder in ("companion", "companion-results", "live/audit"):
+                file = app / "data" / folder / "2026-11-07.json"
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(b'{"historical":true}')
+            dist = root / "pages"
+            summary = build_site(app, dist)
+            self.assertEqual((dist / latest.relative_to(app)).read_bytes(), originals[latest])
+            entries = {row["path"]: row for row in summary["archived"]}
+            for path in dated:
+                rel = path.relative_to(app).as_posix()
+                self.assertFalse((dist / rel).exists())
+                self.assertEqual(entries[rel]["reason"], "dated_preview_evidence_archived_live_latest_retained")
+                self.assertTrue(entries[rel]["source"].endswith(rel))
+                self.assertEqual(entries[rel]["bytes"], len(originals[path]))
+            for path, original in originals.items():
+                self.assertEqual(path.read_bytes(), original)
+            for folder in ("companion", "companion-results", "live/audit", "live/settlement"):
+                self.assertTrue((dist / "data" / folder / "2026-11-07.json").is_file())
+            self.assertLess(summary["shipped_bytes"], 2 * ARCHIVE_LIMIT_BYTES)
+
     def test_missing_required_live_file_rejected(self):
         with tempfile.TemporaryDirectory() as t:
             root=Path(t)

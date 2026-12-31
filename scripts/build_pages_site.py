@@ -25,6 +25,13 @@ GITHUB_ARCHIVE_BASE = (
 # files remain published. No immutable source history is deleted.
 DATED_JSON = re.compile(r"^data/.+/(?:[a-z][a-z0-9-]*-)?\d{4}-\d{2}-\d{2}\.json$")
 ARCHIVE_LIMIT_BYTES = 600_000
+# Studio v2 reads only exhibition-preview-evidence/latest.json. Its dated
+# evidence copies are research archives, not historical settlement inputs.
+# Archive them irrespective of size so dozens of sub-600KB files cannot
+# exhaust the site budget; retain the latest pointer and original GitHub files.
+PREVIEW_EVIDENCE_ARCHIVE = re.compile(
+    r"^data/exhibition-preview-evidence/\d{4}-\d{2}-\d{2}\.json$"
+)
 # Do not include the full immutable ledger in the PWA. Publish only the
 # fields the official settlement verifier needs, beginning Nov 4 JST.
 SETTLEMENT_START_DAY = "2026-11-04"
@@ -115,12 +122,19 @@ def build_site(source: Path, output: Path, *, source_root: str = "app") -> dict:
             compact_target.parent.mkdir(parents=True, exist_ok=True)
             compact_target.write_bytes(compact)
             shipped.append((compact_rel, len(compact)))
-        if DATED_JSON.fullmatch(rel) and size >= ARCHIVE_LIMIT_BYTES:
+        preview_archive = PREVIEW_EVIDENCE_ARCHIVE.fullmatch(rel)
+        if preview_archive or (DATED_JSON.fullmatch(rel) and size >= ARCHIVE_LIMIT_BYTES):
+            if preview_archive:
+                reason = "dated_preview_evidence_archived_live_latest_retained"
+            elif settlement_match and settlement_match.group(1) >= SETTLEMENT_START_DAY:
+                reason = "large_historical_json_replaced_by_compact_settlement_for_pwa"
+            else:
+                reason = "large_historical_json_not_required_for_live_pwa"
             archived.append({
                 "path": rel,
                 "bytes": size,
                 "source": GITHUB_ARCHIVE_BASE + rel,
-                "reason": "large_historical_json_replaced_by_compact_settlement_for_pwa" if settlement_match and settlement_match.group(1) >= SETTLEMENT_START_DAY else "large_historical_json_not_required_for_live_pwa",
+                "reason": reason,
             })
             continue
         target = output / rel
@@ -135,7 +149,7 @@ def build_site(source: Path, output: Path, *, source_root: str = "app") -> dict:
         raise ValueError("Pages artifact remains excessively large: " + str(shipped_bytes))
     manifest = {
         "schema": "boatlabs.pages.archive-index.v1",
-        "policy": "only large dated JSON omitted from published Pages; GitHub main archive intact",
+        "policy": "large dated JSON and dated preview evidence omitted from Pages; live latest and GitHub main archive intact",
         "archived_count": len(archived),
         "archived_bytes": sum(x["bytes"] for x in archived),
         "shipped_count": len(shipped),

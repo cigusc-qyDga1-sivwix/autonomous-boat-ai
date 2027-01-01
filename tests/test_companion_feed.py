@@ -125,3 +125,38 @@ class TestForwardRelativeST(unittest.TestCase):
         future=copy.deepcopy(relative.FROZEN_PRIORS);future['train_through']='2026-12-30'
         self.assertRaises(ValueError,relative.predict,model,s,s['entries'],future)
         self.assertRaises(ValueError,relative.fit,[(model,s,s['entries'],'1-2-3')])
+
+class TestEnvironmentResearch(unittest.TestCase):
+    def test_verified_site_observation_opt_in_and_scoring_unchanged(self):
+        from scripts.companion_model import predict
+        d=fixture();v=d['race_records']['18-1']['versions'][0];v['phase']='exhibition'
+        for r in v['racers']:r.update(exhibition_st=.11,exhibition_time=6.8)
+        v['weather_observed']={'wind_speed':5,'wave_height':4,'water_temperature':12,'wind_direction_number':3}
+        v['weather_used']={**v['weather_observed'],'source':'boatrace_preview','site_observed':True}
+        v['weather_lab_integration']={'result_data_used':False}
+        before=copy.deepcopy(d)
+        baseline=adapt(d,NOW)[0][0]; candidate=adapt(d,NOW,include_environment=True)[0][0]
+        self.assertEqual(d,before); self.assertNotIn('environment_observation',baseline)
+        p=predict(baseline); c=predict(candidate)
+        self.assertEqual(p['bets'],c['bets']);self.assertEqual(p['ranked_outcomes'],c['ranked_outcomes'])
+        self.assertEqual(c['environment_evidence']['values'],{'wind_speed':5,'wave_height':4,'water_temperature':12})
+        self.assertFalse(c['environment_evidence']['scoring_used'])
+        self.assertEqual(c['environment_evidence']['recorded_at'],candidate['exhibition_observed_at'])
+        self.assertNotIn('environment_evidence',p)
+        for field,value in [('race',2),('source_sha256','invalid'),('recorded_at',DAY+'T08:44:00+09:00')]:
+            bad=copy.deepcopy(candidate);bad['environment_observation'][field]=value
+            self.assertIsNone(predict(bad)['environment_evidence'])
+        bad=copy.deepcopy(candidate);bad['environment_observation']['values']['result']=1
+        self.assertIsNone(predict(bad)['environment_evidence'])
+        v['weather_used']['source']='open-meteo-jma'
+        self.assertNotIn('environment_observation',adapt(d,NOW,include_environment=True)[0][0])
+        v['weather_used']['source']='boatrace_preview';v['weather_used']['wave_height']=99
+        self.assertNotIn('wave_height',adapt(d,NOW,include_environment=True)[0][0]['environment_observation']['values'])
+        v['weather_lab_integration']['result_data_used']=True
+        self.assertNotIn('environment_observation',adapt(d,NOW,include_environment=True)[0][0])
+    def test_default_build_unmodified(self):
+        d=fixture();h,p=empty()
+        v=d['race_records']['18-1']['versions'][0]
+        v['weather_used']={'source':'open-meteo-jma','site_observed':False,'wind_speed':5}
+        pub,_=build(d,h,p,NOW,lambda *args:{},lambda:NOW)
+        self.assertNotIn('environment_evidence',pub['forecasts'][0])

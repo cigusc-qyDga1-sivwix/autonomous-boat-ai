@@ -35,6 +35,24 @@ def comment_adjustment(c, deadline, frozen, day):
     def signed(pos,neg): return float(bool(re.search(pos,s)))-float(bool(re.search(neg,s)))
     return (signed(positive_turn,negative_turn),signed(strong_stretch,weak_stretch),signed(strong_exit,weak_exit),present)
 
+def environment_evidence(snapshot, frozen, cutoff, day):
+    """Only display/record verified archived preview observations; no weight changes."""
+    env=snapshot.get('environment_observation')
+    keys={'source','source_kind','source_observation_time','recorded_at','source_sha256','event_date','venue_code','race','values'}
+    if not isinstance(env,dict) or set(env)!=keys: return None
+    if env['source']!='boatrace_preview' or env['source_kind']!='archived_site_preview_via_unofficial_api' or env['source_observation_time']!='not_provided': return None
+    if env['event_date']!=day or env['venue_code']!=int(snapshot['venue_code']) or env['race']!=int(snapshot['race']): return None
+    if not isinstance(env['source_sha256'],str) or not re.fullmatch('[a-f0-9]{64}',env['source_sha256']): return None
+    try:
+        t=time(env['recorded_at']); exhibition=time(snapshot['exhibition_observed_at'])
+    except (KeyError,ValueError,TypeError,AttributeError): return None
+    if t!=exhibition or t>frozen or t>=cutoff or t.astimezone(JST).date().isoformat()!=day: return None
+    limits={'wind_speed':(0,60),'wave_height':(0,100),'air_temperature':(-30,55),'water_temperature':(-5,45)}
+    vals=env['values']
+    if not isinstance(vals,dict) or not vals or not set(vals)<=limits.keys(): return None
+    if any(type(v) not in (int,float) or not isfinite(v) or not limits[k][0]<=v<=limits[k][1] for k,v in vals.items()): return None
+    return {**env,'values':dict(vals),'scoring_used':False,'calibrated_effect':False}
+
 def predict(snapshot, *, use_comments=True, points=8):
     """Generate ranked triples without odds or outcomes. Expects same-date audited inputs."""
     prohibited={'result','results','finish','payout','official_results','outcome','actual_finish','actual_course','actual_st'}
@@ -126,6 +144,8 @@ def predict(snapshot, *, use_comments=True, points=8):
     result['data_quality']='provisional_missing_average_st' if missing_st else ('exhibition' if expo else 'provisional')
     if missing_st: result['scenario']+='／平均ST欠損（'+','.join(map(str,missing_st))+'艇・暫定評価）'
     if expo: result['exhibition']={'observed_at':snapshot['exhibition_observed_at'],'boats':[{'lane':int(e['lane']),'course':c,'st':float(e['exhibition_st']),'time':float(e['exhibition_time'])} for e,c in zip(entries,courses)]}
+    if 'environment_observation' in snapshot:
+        result['environment_evidence']=environment_evidence(snapshot,frozen,cutoff,day) if expo else None
     return result
 
 def pair(snapshot, points=8):

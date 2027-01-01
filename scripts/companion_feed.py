@@ -83,7 +83,24 @@ def ticketset(rows):
         if not isinstance(t,str) or not re.fullmatch('[1-6]-[1-6]-[1-6]',t) or len(set(t.split('-')))!=3 or type(y)!=int or y<=0 or y%100: return None
         out.append({'combination':t,'virtual_yen':y})
     return out if len({r['combination'] for r in out})==len(out) and sum(r['virtual_yen'] for r in out)==50000 else None
-def adapt(ledger,now):
+def site_environment(v, *, venue_code, race, day, recorded_at):
+    """Research-only archived preview observation, not a race-time measurement."""
+    used=v.get('weather_used'); raw=v.get('weather_observed')
+    if v.get('phase')!='exhibition' or not isinstance(used,dict) or not isinstance(raw,dict): return None
+    if used.get('source')!='boatrace_preview' or used.get('site_observed') is not True: return None
+    integration=v.get('weather_lab_integration')
+    if not isinstance(integration,dict) or integration.get('result_data_used') is not False: return None
+    # Raw/used agreement, finite physical values, and explicit source.
+    # Direction codes, tides and grid forecasts are not verified venue observations.
+    values={}
+    from math import isfinite
+    for name,lo,hi in [('wind_speed',0,60),('wave_height',0,100),('air_temperature',-30,55),('water_temperature',-5,45)]:
+        a,b=raw.get(name),used.get(name)
+        if type(a) not in (int,float) or type(b) not in (int,float): continue
+        if isfinite(a) and isfinite(b) and a==b and lo<=a<=hi: values[name]=a
+    if not values: return None
+    return {'source':'boatrace_preview','source_kind':'archived_site_preview_via_unofficial_api','source_observation_time':'not_provided','recorded_at':recorded_at,'source_sha256':v['sha256'],'event_date':day,'venue_code':venue_code,'race':race,'values':values}
+def adapt(ledger,now,*,include_environment=False):
     """Whitelist only frozen pre-cutoff input observations. Ignore result/payout fields."""
     day=today(now)
     if ledger.get('event_date')!=day: return []
@@ -113,6 +130,9 @@ def adapt(ledger,now):
             if day>=relative.ACTIVATE_FROM:
                 for entry,b in zip(entries,v['racers']):entry['average_start_timing_imputed']=b.get('average_start_timing_imputed')
             if v['phase']=='exhibition':s['exhibition_observed_at']=t.isoformat()
+            if include_environment:
+                observation=site_environment(v,venue_code=code,race=race,day=day,recorded_at=t.isoformat())
+                if observation is not None: s['environment_observation']=observation
             pending.append((s,v['sha256'],t.isoformat(),baseline,v.get('model_version')))
         except (KeyError,ValueError,TypeError): continue
     return pending

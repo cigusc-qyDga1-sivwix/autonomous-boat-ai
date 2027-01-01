@@ -1,14 +1,14 @@
 {
-  "captured_at_utc": "2027-01-01T01:18:46.021388+00:00",
-  "completed_at_utc": "2027-01-01T01:19:21.954644+00:00",
+  "captured_at_utc": "2027-01-01T01:23:26.244197+00:00",
+  "completed_at_utc": "2027-01-01T01:24:00.325597+00:00",
   "event_date": "2027-01-01",
   "exhibition_similarity_audit": {
-    "different_model_baseline_pairs": 18,
-    "formal_exhibition_races": 18,
+    "different_model_baseline_pairs": 21,
+    "formal_exhibition_races": 21,
     "formal_venue_original_v1_overlay_races": 0,
     "learned_primary_feature_contract": "conditional-choice-v1 and independently versioned original-exhibition venue profile",
     "learned_primary_uses_original_turn_lap_straight_features": false,
-    "matched_six_boat_exhibition": 18,
+    "matched_six_boat_exhibition": 21,
     "note": "Identical tickets may be valid. Pre/post differences combine all changed before-race inputs, not just exhibition. The learned primary currently uses exhibition_time and exhibition_st, not original turn/lap/straight metrics. No postrace data used.",
     "original_v1_different_policy_baseline_pairs": 0,
     "original_v1_formal_overlay_races": 0,
@@ -29,20 +29,25 @@
     "six_boat_lap_metric_available": 0,
     "six_boat_straight_metric_available": 0,
     "six_boat_turn_metric_available": 0,
-    "with_baseline_snapshot": 18
+    "with_baseline_snapshot": 21
   },
-  "final_exhibition_verified_races": 18,
+  "final_exhibition_verified_races": 21,
   "forecast_races": 180,
   "listed_races": 180,
   "original_exhibition_v1_formal_races": 0,
   "original_exhibition_v1_policy_shas": [],
   "original_exhibition_v1_source": {
-    "attempted": 0,
+    "attempted": 3,
     "capture_mode": "research_only",
-    "captured_race_ids": [],
-    "captured_six_boat": 0,
-    "eligible_targets": 0,
-    "failures": {},
+    "captured_race_ids": [
+      "6-1"
+    ],
+    "captured_six_boat": 1,
+    "eligible_targets": 3,
+    "failures": {
+      "14-4": "ValueError:ValueError:could not convert string to float: '--.--'; UnicodeDecodeError:'cp932' codec can't decode byte 0x9a in position 41: illegal multibyte",
+      "21-5": "ValueError:ValueError:could not convert string to float: '--.--'; UnicodeDecodeError:'cp932' codec can't decode byte 0x9a in position 41: illegal multibyte"
+    },
     "formal_eligibility_requires_same_race_6_names_and_freeze": true,
     "formal_model_eligible": false,
     "historical_results_used": false,
@@ -62,26 +67,8 @@
         "updated": 0
       },
       {
-        "race_id": "14-4",
-        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=14&rno=4",
-        "status": "TimeoutError",
-        "updated": 0
-      },
-      {
-        "race_id": "6-1",
-        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=06&rno=1",
-        "status": "TimeoutError",
-        "updated": 0
-      },
-      {
         "race_id": "9-1",
         "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=09&rno=1",
-        "status": "TimeoutError",
-        "updated": 0
-      },
-      {
-        "race_id": "21-5",
-        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=21&rno=5",
         "status": "TimeoutError",
         "updated": 0
       },
@@ -94,6 +81,24 @@
       {
         "race_id": "17-2",
         "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=17&rno=2",
+        "status": "TimeoutError",
+        "updated": 0
+      },
+      {
+        "race_id": "8-2",
+        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=08&rno=2",
+        "status": "TimeoutError",
+        "updated": 0
+      },
+      {
+        "race_id": "23-5",
+        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=23&rno=5",
+        "status": "TimeoutError",
+        "updated": 0
+      },
+      {
+        "race_id": "16-1",
+        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=16&rno=1",
         "status": "TimeoutError",
         "updated": 0
       }
@@ -111,12 +116,6 @@
           "updated": 0
         },
         {
-          "race_id": "6-1",
-          "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=06&rno=1",
-          "status": "TimeoutError",
-          "updated": 0
-        },
-        {
           "race_id": "9-1",
           "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=09&rno=1",
           "status": "TimeoutError",
@@ -131,15 +130,13 @@
       ],
       "expired_ids": [],
       "first_only": true,
-      "remaining": 3,
+      "remaining": 2,
       "remaining_ids": [
-        "6-1",
         "9-1",
         "16-1"
       ],
-      "target_count": 3,
+      "target_count": 2,
       "target_ids": [
-        "6-1",
         "9-1",
         "16-1"
       ],
@@ -148,33 +145,35 @@
     "expired_ids": [],
     "first_only": false,
     "karatsu_official_shadow": {
+      "captured_at_jst": "2027-01-01T10:23:33.012080+09:00",
+      "event_date": "2027-01-01",
       "formal_input": false,
-      "status": "NO_TARGET"
+      "race_id": "23-5",
+      "reason": "ValueError: six program names not found",
+      "response_sha256": "ebb053ee455d75bcdf089efdb3268736f47c47098c9e4adcdc145088b12c1c4f",
+      "source_url": "https://www.boatrace-karatsu.jp/sp/index.php?page=yosou-cyokuzen&race=5&run=0",
+      "status": "UNAVAILABLE"
     },
-    "remaining": 10,
+    "remaining": 8,
     "remaining_ids": [
-      "6-1",
+      "6-2",
       "8-2",
       "9-1",
       "10-5",
-      "14-4",
-      "14-5",
       "16-1",
       "17-2",
-      "21-5",
+      "18-6",
       "23-5"
     ],
-    "target_count": 10,
+    "target_count": 8,
     "target_ids": [
-      "6-1",
+      "6-2",
       "8-2",
       "9-1",
       "10-5",
-      "14-4",
-      "14-5",
       "16-1",
       "17-2",
-      "21-5",
+      "18-6",
       "23-5"
     ],
     "updated": []

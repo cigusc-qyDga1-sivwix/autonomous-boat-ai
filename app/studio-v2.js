@@ -201,6 +201,20 @@ function companionEvidence(r){
  return {version,quality,scenario,lead,other};
 }
 
+// Research judgment is separate from forecast availability. Input completeness
+// does not establish a calibrated probability or a purchasing recommendation.
+function companionAssessment(r){
+ const heads=[...new Set((Array.isArray(r.bets)?r.bets:[]).filter(b=>validCombo(b?.combination)).map(b=>Number(b.combination.split('-')[0])))];
+ const missing=Array.isArray(r.missing_average_st_lanes)?[...new Set(r.missing_average_st_lanes.filter(n=>Number.isInteger(n)&&n>=1&&n<=6))]:null;
+ const exhibit=r.phase==='exhibition'&&Array.isArray(r.exhibition?.boats)&&r.exhibition.boats.length===6;
+ const commentLanes=new Set((Array.isArray(r.comment_features)?r.comment_features:[]).filter(c=>Number.isInteger(c?.lane)&&c.lane>=1&&c.lane<=6&&typeof c.source==='string'&&/^https:\/\/nikkansports\.raceyosou\.jp\/boatrace\//.test(c.source)&&Number.isFinite(Date.parse(c.observed_at))&&Date.parse(c.observed_at)<=Date.parse(r.frozen_at)).map(c=>c.lane));
+ const input=exhibit?'展示6艇確認':'展示未反映';
+ const st=missing===null?'平均ST確認状況不明':missing.length?'平均ST欠損 '+missing.length+'艇':'平均ST欠損報告なし';
+ const venue=r.venue_evidence_used===true?'場別補正：利用あり':r.venue_evidence_used===false?'場別補正：未使用':'場別補正：不明';
+ return {label:r.phase==='skip'?'研究見送り':'判定未校正',input,st,comments:commentLanes.size+'艇',venue,heads,
+  limitation:r.phase==='skip'?'保存買い目なし':'データの充足は的中確率・購入推奨を意味しません。'};
+}
+
 /* Independent settlement: no fallback to the legacy formal audit. Reports are
    produced only after official payout and actual pre-cutoff readback verification. */
 function companionSettlement(data,day){
@@ -233,7 +247,7 @@ function companionSettlement(data,day){
  return {day,rows:data.rows,generated:data.generated,excluded:excluded.reduce((a,b)=>a+b,0),stake:data.rows.length*50000,reviewed:data.reviewed_at,official:data.official_url,...sum};
 }
 
-const engine={companionSettlement,companionEvidence,companionRows,dailyMetrics,money,percent,validDay,validClock,jstDay,jstStamp,cutoffMs,sumBets,validRace,validCombo,frozenStatus,verifiedOfficial,officialOutcome,virtualSettlement,racePhase,normalize,raceOrder,recentCutoff,visibleAroundCutoff,confidenceView,POST_CUTOFF_GRACE_MS};
+const engine={companionSettlement,companionEvidence,companionAssessment,companionRows,dailyMetrics,money,percent,validDay,validClock,jstDay,jstStamp,cutoffMs,sumBets,validRace,validCombo,frozenStatus,verifiedOfficial,officialOutcome,virtualSettlement,racePhase,normalize,raceOrder,recentCutoff,visibleAroundCutoff,confidenceView,POST_CUTOFF_GRACE_MS};
 root.BoatLabV2=engine;
 if(typeof module==='object'&&module.exports)module.exports=engine;
 if(typeof document==='undefined')return;
@@ -721,19 +735,21 @@ function companion(){
  const artwork='<svg class="v2-water-art" viewBox="0 0 520 300" aria-hidden="true" fill="none"><g transform="rotate(-21 260 150)"><path d="M30 57H343C432 57 497 91 497 150S427 243 343 243H30" stroke="#52edda" stroke-width="1"/><path d="M54 83H343C419 83 468 107 468 150S416 217 343 217H54" stroke="#52edda" stroke-opacity=".58"/><path d="M88 109H343C402 109 440 125 440 150S402 192 343 192H88" stroke="#52edda" stroke-opacity=".32"/><path d="M322 57h68" stroke="#a3fff0" stroke-width="3" stroke-linecap="round"/><path d="m394 48 24 12-26 8 6-10-4-10Z" fill="#a3fff0"/><path d="M313 243h50" stroke="#a3fff0" stroke-width="2" stroke-linecap="round"/></g></svg>';
  const hero='<section class="v2-water-hero" aria-labelledby="companion-title">'+artwork+
   '<div class="v2-water-copy"><div class="v2-water-kicker"><span></span> RACE STUDIO <i></i> '+escapeHTML(day.replaceAll('-','.'))+' JST</div>'+
-  '<h1 id="companion-title">相棒の本命予想</h1><p>各レースの最新版を1本だけ。配分は仮想です。</p></div>'+
+  '<h1 id="companion-title">相棒の本命予想</h1><p>事前予想と研究判定を分けて表示。配分は仮想です。</p></div>'+
   '<dl class="v2-water-stats"><div><dt>次の締切</dt><dd>'+ (next?'<strong>'+escapeHTML(next.cutoff_jst)+'</strong><small>'+escapeHTML(next.venue)+' '+next.race+'R</small>':'<strong>—</strong>')+
-  '</dd></div><div><dt>現在の掲載</dt><dd><strong>'+rows.length+'</strong><small>レース</small></dd></div></dl></section>';
+  '</dd></div><div><dt>現在の掲載</dt><dd><strong>'+rows.length+'</strong><small>レース</small></dd></div><div><dt>本日事前保存</dt><dd><strong>'+saved.length+'</strong><small>中止含む</small></dd></div></dl></section>';
  return '<div class="v2-companion">'+hero+
   '<div class="v2-water-section"><h2>レース予想</h2><span>締切順 · JST</span></div>'+
   '<div class="v2-grid v2-water-grid">'+(rows.length?rows.map(r=>{
    const closed=now>=cutoffMs(day,r.cutoff_jst);
    const tag=closed?'closed':r.phase==='exhibition'?'formal':r.phase==='skip'?'shadow':'pending';
-   const e=companionEvidence(r);
+   const e=companionEvidence(r),a=companionAssessment(r);
    return '<article class="v2-info-tile v2-water-card"><header class="v2-water-card-head"><div><span class="v2-water-track">'+escapeHTML(r.venue)+'</span>'+
     '<h3 aria-label="'+escapeHTML(r.venue)+' '+r.race+'R"><em>'+r.race+'R</em></h3></div>'+
     '<div class="v2-water-clock"><span>'+(closed?'締切済み':'締切予定')+'</span><strong>'+escapeHTML(r.cutoff_jst)+'</strong></div></header>'+
     '<div class="v2-water-meta"><span class="v2-chip '+tag+'">'+label[r.phase]+'</span><span>固定 '+escapeHTML(jstStamp(r.frozen_at))+'</span></div>'+
+    '<section class="v2-water-assessment" aria-label="独立研究判定"><div class="v2-water-assess-head"><span>研究判定</span><strong>'+escapeHTML(a.label)+'</strong></div>'+
+    '<p>候補1着：'+(a.heads.length?a.heads.map(n=>n+'号艇').join('・'):'なし')+'</p><p>'+escapeHTML(a.input+' ／ '+a.st)+'</p><p>'+escapeHTML('コメント '+a.comments+' ／ '+a.venue)+'</p><small>'+escapeHTML(a.limitation)+'</small></section>'+
     (r.bets.length?'<div class="v2-water-ticket-label"><span>3連単 · '+r.bets.length+'点</span><span>仮想配分</span></div>'+
     '<div class="v2-detail-list">'+r.bets.map(b=>'<div class="v2-pick">'+formatPicks(b.combination)+'<strong class="v2-amount">'+money(b.virtual_yen)+'</strong></div>').join('')+'</div>':'')+
     '<p class="v2-water-reason">'+escapeHTML(e.version+' · '+e.scenario)+'</p>'+[e.quality,e.lead,e.other].filter(Boolean).map(t=>'<p class="v2-water-reason">'+escapeHTML(t)+'</p>').join('')+'<a class="v2-water-source" href="'+escapeHTML(r.source)+'">BOAT RACE公式の根拠 <span aria-hidden="true">↗</span></a></article>';

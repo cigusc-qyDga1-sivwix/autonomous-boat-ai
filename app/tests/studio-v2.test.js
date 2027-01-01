@@ -185,10 +185,10 @@ assert.match(js,/function previewFeatureCoverage\(\)/);
 assert.match(js,/previewFeatureCoverage\(\)\+/);
 assert.match(js,/exhibition-preview-evidence\/latest\.json/);
 assert.match(js,/重量調整/);
-assert.match(html,/studio-v2\.css\?v=20261222-night-water/);
+assert.match(html,/studio-v2\.css\?v=20270101-assessment/);
 assert.match(js,/fetch\('\.\/data\/weather-research\/latest\.json'/);
 assert.match(js,/onsiteWeatherCaptureStatus\(\)\+/);
-assert.match(html,/studio-v2\.js\?v=20261226-independent-results/);
+assert.match(html,/studio-v2\.js\?v=20270101-assessment/);
 assert.doesNotMatch(html,/cumulative-settlement\.js|cumulative-settlement\.css/);
 assert.doesNotMatch(js,/BoatCumulative|cumulativeResults|refreshCumulative/);
 assert.match(js,/function refreshTodayResults\(force=false\)/);
@@ -203,7 +203,7 @@ assert.match(js,/venue_weather_learning/);
 assert.match(js,/site_wave_time_verified/);
 assert.match(css,/\.v2-weather-study\{/);
 assert.match(css,/\.v2-weather-select select\{min-height:44px/);
-assert.match(html,/studio-v2\.css\?v=20261222-night-water/);
+assert.match(html,/studio-v2\.css\?v=20270101-assessment/);
 
 assert.match(js,/phase==='shadow'\?'shadow':'pending'/);
 
@@ -310,4 +310,19 @@ test('independent settlement reconciles the published paired archive, not the fo
  const late=JSON.parse(JSON.stringify(report));late.rows[0].readback_at='2026-12-26T00:00:00Z';
  assert.equal(v2.companionSettlement(late,'2026-12-25'),null);
  assert.match(html,/独立版成績/);assert.match(js,/data\/companion-results\//);
+});
+
+test('companion assessment labels evidence without gating valid predictions or implying probability',()=>{
+ const bets=[{combination:'1-2-3',virtual_yen:25000},{combination:'4-1-3',virtual_yen:25000}];
+ const r={phase:'exhibition',bets,missing_average_st_lanes:[2],venue_evidence_used:false,
+  exhibition:{boats:[1,2,3,4,5,6].map(lane=>({lane}))},frozen_at:'2027-01-01T10:00:00+09:00',
+  comment_features:[{lane:1,source:'https://nikkansports.raceyosou.jp/boatrace/example',observed_at:'2027-01-01T10:01:00+09:00'}]};
+ const before=JSON.stringify(r),a=v2.companionAssessment(r);
+ assert.equal(a.label,'判定未校正');assert.equal(a.input,'展示6艇確認');assert.equal(a.st,'平均ST欠損 1艇');
+ assert.equal(a.venue,'場別補正：未使用');assert.equal(a.comments,'0艇');assert.deepEqual(a.heads,[1,4]);
+ assert.equal(JSON.stringify(r),before);assert.match(a.limitation,/的中確率・購入推奨を意味しません/);
+ const provisional=v2.companionAssessment({...r,phase:'provisional'});assert.equal(provisional.input,'展示未反映');assert.deepEqual(provisional.heads,[1,4]);
+ assert.equal(v2.companionAssessment({phase:'skip',bets:[]}).label,'研究見送り');
+ assert.match(js,/本日事前保存/);assert.match(js,/aria-label="独立研究判定"/);
+ assert.match(js,/rows=saved.filter\(r=>visibleAroundCutoff/);
 });

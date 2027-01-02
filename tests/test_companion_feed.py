@@ -160,3 +160,30 @@ class TestEnvironmentResearch(unittest.TestCase):
         v['weather_used']={'source':'open-meteo-jma','site_observed':False,'wind_speed':5}
         pub,_=build(d,h,p,NOW,lambda *args:{},lambda:NOW)
         self.assertNotIn('environment_evidence',pub['forecasts'][0])
+
+class TestStabilizerEvidence(unittest.TestCase):
+    def test_board_opt_in_immutable_and_rejected_after_freeze(self):
+        from scripts.companion_model import predict
+        d=fixture();v=d['race_records']['18-1']['versions'][0];v['phase']='exhibition'
+        v['frozen_at_utc']=DAY+'T08:20:00+09:00'
+        n=datetime.fromisoformat(DAY+'T08:21:00+09:00')
+        # Freeze must be near enough to cutoff for actual official capture.
+        v['cutoff_jst']=d['race_records']['18-1']['cutoff_jst']='08:31'
+        for b in v['racers']: b.update(exhibition_st=.11,exhibition_time=6.8)
+        v['weather_observed']={'wind_speed':7,'wave_height':6}
+        c={'event_date':DAY,'venue_code':18,'race':1,'cutoff_at':DAY+'T08:31:00+09:00',
+           'captured_at':DAY+'T08:19:00+09:00','source_kind':'official_pre_cutoff_beforeinfo_label',
+           'source_url':'https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=1&jcd=18&hd=20261224',
+           'stabilizer_status':'used','distance_m':1200}
+        v['weather_used']={**v['weather_observed'],'source':'boatrace_preview','site_observed':True,'race_conditions':c}
+        v['weather_lab_integration']={'result_data_used':False}
+        before=copy.deepcopy(d);base=adapt(d,n)[0][0];candidate=adapt(d,n,include_environment=True)[0][0]
+        self.assertEqual(d,before);self.assertEqual(predict(base)['bets'],predict(candidate)['bets'])
+        evidence=predict(candidate)['environment_evidence']
+        self.assertEqual(evidence['race_conditions']['stabilizer_status'],'used')
+        self.assertFalse(evidence['scoring_used'])
+        bad=copy.deepcopy(candidate);bad['environment_observation']['race_conditions']['captured_at']=DAY+'T08:22:00+09:00'
+        self.assertIsNone(predict(bad)['environment_evidence'])
+        c['captured_at']=DAY+'T08:22:00+09:00'
+        self.assertNotIn('race_conditions',adapt(d,n,include_environment=True)[0][0]['environment_observation'])
+

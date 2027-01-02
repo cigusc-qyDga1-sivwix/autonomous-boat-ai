@@ -99,7 +99,24 @@ def site_environment(v, *, venue_code, race, day, recorded_at):
         if type(a) not in (int,float) or type(b) not in (int,float): continue
         if isfinite(a) and isfinite(b) and a==b and lo<=a<=hi: values[name]=a
     if not values: return None
-    return {'source':'boatrace_preview','source_kind':'archived_site_preview_via_unofficial_api','source_observation_time':'not_provided','recorded_at':recorded_at,'source_sha256':v['sha256'],'event_date':day,'venue_code':venue_code,'race':race,'values':values}
+    # Retain explicit race-label evidence only if the same pre-cutoff source
+    # freeze contains a time-matched official capture. Missing is not False.
+    q=used.get('race_conditions'); condition=None
+    if isinstance(q,dict):
+        try:
+            captured=stamp(q['captured_at']); deadline=stamp(q['cutoff_at'])
+            source=urlsplit(q['source_url'])
+            expected={'rno':[str(race)],'jcd':[f'{venue_code:02d}'],'hd':[day.replace('-','')]}
+            if (q.get('source_kind')=='official_pre_cutoff_beforeinfo_label'
+                and q.get('event_date')==day and q.get('venue_code')==venue_code and q.get('race')==race
+                and deadline==stamp(day+'T'+v['cutoff_jst']+':00+09:00')
+                and timedelta(minutes=5)<=deadline-captured<=timedelta(minutes=15)
+                and captured<=stamp(recorded_at)<deadline
+                and (source.scheme,source.netloc,source.path)==('https','www.boatrace.jp','/owpc/pc/race/beforeinfo')
+                and parse_qs(source.query)==expected and q.get('stabilizer_status') in ('used','not_indicated')):
+                condition={key:q[key] for key in ('source_kind','source_url','captured_at','cutoff_at','stabilizer_status','distance_m')}
+        except (TypeError,ValueError,KeyError): pass
+    return {**({'race_conditions':condition} if condition else {}),'source':'boatrace_preview','source_kind':'archived_site_preview_via_unofficial_api','source_observation_time':'not_provided','recorded_at':recorded_at,'source_sha256':v['sha256'],'event_date':day,'venue_code':venue_code,'race':race,'values':values}
 def adapt(ledger,now,*,include_environment=False):
     """Whitelist only frozen pre-cutoff input observations. Ignore result/payout fields."""
     day=today(now)
@@ -198,3 +215,4 @@ def main():
         print(f'New research freezes: {len(audit["records"])-len(history["records"])}; current rows: {len(pub["forecasts"])}')
     else:print('No new eligible independent forecasts')
 if __name__=='__main__':main()
+

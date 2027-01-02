@@ -39,7 +39,7 @@ def environment_evidence(snapshot, frozen, cutoff, day):
     """Only display/record verified archived preview observations; no weight changes."""
     env=snapshot.get('environment_observation')
     keys={'source','source_kind','source_observation_time','recorded_at','source_sha256','event_date','venue_code','race','values'}
-    if not isinstance(env,dict) or set(env)!=keys: return None
+    if not isinstance(env,dict) or set(env) not in (keys,keys|{'race_conditions'}): return None
     if env['source']!='boatrace_preview' or env['source_kind']!='archived_site_preview_via_unofficial_api' or env['source_observation_time']!='not_provided': return None
     if env['event_date']!=day or env['venue_code']!=int(snapshot['venue_code']) or env['race']!=int(snapshot['race']): return None
     if not isinstance(env['source_sha256'],str) or not re.fullmatch('[a-f0-9]{64}',env['source_sha256']): return None
@@ -51,6 +51,18 @@ def environment_evidence(snapshot, frozen, cutoff, day):
     vals=env['values']
     if not isinstance(vals,dict) or not vals or not set(vals)<=limits.keys(): return None
     if any(type(v) not in (int,float) or not isfinite(v) or not limits[k][0]<=v<=limits[k][1] for k,v in vals.items()): return None
+    c=env.get('race_conditions')
+    if c is not None:
+        from urllib.parse import urlsplit,parse_qs
+        try:
+            if set(c)!={'source_kind','source_url','captured_at','cutoff_at','stabilizer_status','distance_m'}: return None
+            if c['source_kind']!='official_pre_cutoff_beforeinfo_label' or c['stabilizer_status'] not in ('used','not_indicated'): return None
+            ct=time(c['captured_at']); cd=time(c['cutoff_at']); u=urlsplit(c['source_url'])
+            if not (cd==cutoff and ct<=t and timedelta(minutes=5)<=cd-ct<=timedelta(minutes=15)): return None
+            if (u.scheme,u.netloc,u.path)!=('https','www.boatrace.jp','/owpc/pc/race/beforeinfo'): return None
+            if parse_qs(u.query)!={'rno':[str(snapshot['race'])],'jcd':[f"{int(snapshot['venue_code']):02d}"],'hd':[day.replace('-','')]}: return None
+            if c['distance_m'] is not None and (type(c['distance_m'])!=int or not 600<=c['distance_m']<=3000): return None
+        except (TypeError,ValueError,KeyError,AttributeError): return None
     return {**env,'values':dict(vals),'scoring_used':False,'calibrated_effect':False}
 
 def predict(snapshot, *, use_comments=True, points=8):
@@ -150,3 +162,4 @@ def predict(snapshot, *, use_comments=True, points=8):
 
 def pair(snapshot, points=8):
     return {'without_comments':predict(snapshot,use_comments=False,points=points),'with_comments':predict(snapshot,use_comments=True,points=points),'comparison_kind':'isolated_comment_ablation_not_legacy_baseline'}
+

@@ -125,3 +125,65 @@ class TestForwardRelativeST(unittest.TestCase):
         future=copy.deepcopy(relative.FROZEN_PRIORS);future['train_through']='2026-12-30'
         self.assertRaises(ValueError,relative.predict,model,s,s['entries'],future)
         self.assertRaises(ValueError,relative.fit,[(model,s,s['entries'],'1-2-3')])
+
+class TestEnvironmentResearch(unittest.TestCase):
+    def test_verified_site_observation_opt_in_and_scoring_unchanged(self):
+        from scripts.companion_model import predict
+        d=fixture();v=d['race_records']['18-1']['versions'][0];v['phase']='exhibition'
+        for r in v['racers']:r.update(exhibition_st=.11,exhibition_time=6.8)
+        v['weather_observed']={'wind_speed':5,'wave_height':4,'water_temperature':12,'wind_direction_number':3}
+        v['weather_used']={**v['weather_observed'],'source':'boatrace_preview','site_observed':True}
+        v['weather_lab_integration']={'result_data_used':False}
+        before=copy.deepcopy(d)
+        baseline=adapt(d,NOW)[0][0]; candidate=adapt(d,NOW,include_environment=True)[0][0]
+        self.assertEqual(d,before); self.assertNotIn('environment_observation',baseline)
+        p=predict(baseline); c=predict(candidate)
+        self.assertEqual(p['bets'],c['bets']);self.assertEqual(p['ranked_outcomes'],c['ranked_outcomes'])
+        self.assertEqual(c['environment_evidence']['values'],{'wind_speed':5,'wave_height':4,'water_temperature':12})
+        self.assertFalse(c['environment_evidence']['scoring_used'])
+        self.assertEqual(c['environment_evidence']['recorded_at'],candidate['exhibition_observed_at'])
+        self.assertNotIn('environment_evidence',p)
+        for field,value in [('race',2),('source_sha256','invalid'),('recorded_at',DAY+'T08:44:00+09:00')]:
+            bad=copy.deepcopy(candidate);bad['environment_observation'][field]=value
+            self.assertIsNone(predict(bad)['environment_evidence'])
+        bad=copy.deepcopy(candidate);bad['environment_observation']['values']['result']=1
+        self.assertIsNone(predict(bad)['environment_evidence'])
+        v['weather_used']['source']='open-meteo-jma'
+        self.assertNotIn('environment_observation',adapt(d,NOW,include_environment=True)[0][0])
+        v['weather_used']['source']='boatrace_preview';v['weather_used']['wave_height']=99
+        self.assertNotIn('wave_height',adapt(d,NOW,include_environment=True)[0][0]['environment_observation']['values'])
+        v['weather_lab_integration']['result_data_used']=True
+        self.assertNotIn('environment_observation',adapt(d,NOW,include_environment=True)[0][0])
+    def test_default_build_unmodified(self):
+        d=fixture();h,p=empty()
+        v=d['race_records']['18-1']['versions'][0]
+        v['weather_used']={'source':'open-meteo-jma','site_observed':False,'wind_speed':5}
+        pub,_=build(d,h,p,NOW,lambda *args:{},lambda:NOW)
+        self.assertNotIn('environment_evidence',pub['forecasts'][0])
+
+class TestStabilizerEvidence(unittest.TestCase):
+    def test_board_opt_in_immutable_and_rejected_after_freeze(self):
+        from scripts.companion_model import predict
+        d=fixture();v=d['race_records']['18-1']['versions'][0];v['phase']='exhibition'
+        v['frozen_at_utc']=DAY+'T08:20:00+09:00'
+        n=datetime.fromisoformat(DAY+'T08:21:00+09:00')
+        # Freeze must be near enough to cutoff for actual official capture.
+        v['cutoff_jst']=d['race_records']['18-1']['cutoff_jst']='08:31'
+        for b in v['racers']: b.update(exhibition_st=.11,exhibition_time=6.8)
+        v['weather_observed']={'wind_speed':7,'wave_height':6}
+        c={'event_date':DAY,'venue_code':18,'race':1,'cutoff_at':DAY+'T08:31:00+09:00',
+           'captured_at':DAY+'T08:19:00+09:00','source_kind':'official_pre_cutoff_beforeinfo_label',
+           'source_url':'https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=1&jcd=18&hd=20261224',
+           'stabilizer_status':'used','distance_m':1200}
+        v['weather_used']={**v['weather_observed'],'source':'boatrace_preview','site_observed':True,'race_conditions':c}
+        v['weather_lab_integration']={'result_data_used':False}
+        before=copy.deepcopy(d);base=adapt(d,n)[0][0];candidate=adapt(d,n,include_environment=True)[0][0]
+        self.assertEqual(d,before);self.assertEqual(predict(base)['bets'],predict(candidate)['bets'])
+        evidence=predict(candidate)['environment_evidence']
+        self.assertEqual(evidence['race_conditions']['stabilizer_status'],'used')
+        self.assertFalse(evidence['scoring_used'])
+        bad=copy.deepcopy(candidate);bad['environment_observation']['race_conditions']['captured_at']=DAY+'T08:22:00+09:00'
+        self.assertIsNone(predict(bad)['environment_evidence'])
+        c['captured_at']=DAY+'T08:22:00+09:00'
+        self.assertNotIn('race_conditions',adapt(d,n,include_environment=True)[0][0]['environment_observation'])
+

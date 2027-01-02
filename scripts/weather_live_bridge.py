@@ -21,6 +21,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from weather_lab.monitor import download as download_sui, build as build_sui
+from weather_lab.race_conditions import parse_conditions
 from weather_lab.regional_jma import fetch as fetch_jma, SCHEMA as JMA_SCHEMA
 
 try:
@@ -91,6 +92,10 @@ def fetch_official_wave(target):
     evidence = parse_official_wave(page, race_number, captured)
     if evidence is None:
         return None
+    conditions = parse_conditions(page, venue=venue, race=race_number, cutoff=cutoff, captured=captured, source_url=url)
+    # Metadata only, on the same already-authorized official beforeinfo fetch.
+    if conditions is not None:
+        evidence["race_conditions"] = conditions
     return {**evidence, "wave_source_url": url, "cutoff_at": cutoff.isoformat()}
 
 
@@ -299,3 +304,4 @@ def csv_wave_for_race(snapshot, venue_code, race_number, cutoff, at):
             "tide_current_integrated": False,
         }
     return None
+

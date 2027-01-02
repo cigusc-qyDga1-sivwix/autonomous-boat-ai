@@ -1,14 +1,14 @@
 {
-  "captured_at_utc": "2027-01-02T04:22:30.712181+00:00",
-  "completed_at_utc": "2027-01-02T04:22:58.026592+00:00",
+  "captured_at_utc": "2027-01-02T04:27:04.843629+00:00",
+  "completed_at_utc": "2027-01-02T04:27:34.655720+00:00",
   "event_date": "2027-01-02",
   "exhibition_similarity_audit": {
-    "different_model_baseline_pairs": 67,
-    "formal_exhibition_races": 67,
+    "different_model_baseline_pairs": 69,
+    "formal_exhibition_races": 69,
     "formal_venue_original_v1_overlay_races": 0,
     "learned_primary_feature_contract": "conditional-choice-v1 and independently versioned original-exhibition venue profile",
     "learned_primary_uses_original_turn_lap_straight_features": false,
-    "matched_six_boat_exhibition": 67,
+    "matched_six_boat_exhibition": 69,
     "note": "Identical tickets may be valid. Pre/post differences combine all changed before-race inputs, not just exhibition. The learned primary currently uses exhibition_time and exhibition_st, not original turn/lap/straight metrics. No postrace data used.",
     "original_v1_different_policy_baseline_pairs": 0,
     "original_v1_formal_overlay_races": 0,
@@ -29,22 +29,24 @@
     "six_boat_lap_metric_available": 0,
     "six_boat_straight_metric_available": 0,
     "six_boat_turn_metric_available": 0,
-    "with_baseline_snapshot": 67
+    "with_baseline_snapshot": 69
   },
-  "final_exhibition_verified_races": 67,
+  "final_exhibition_verified_races": 69,
   "forecast_races": 192,
   "listed_races": 192,
   "original_exhibition_v1_formal_races": 0,
   "original_exhibition_v1_policy_shas": [],
   "original_exhibition_v1_source": {
-    "attempted": 1,
+    "attempted": 2,
     "capture_mode": "research_only",
     "captured_race_ids": [
-      "18-11"
+      "21-11"
     ],
     "captured_six_boat": 1,
-    "eligible_targets": 1,
-    "failures": {},
+    "eligible_targets": 2,
+    "failures": {
+      "14-11": "ValueError:ValueError:could not convert string to float: '--.--'; UnicodeDecodeError:'cp932' codec can't decode byte 0x9a in position 41: illegal multibyte"
+    },
     "formal_eligibility_requires_same_race_6_names_and_freeze": true,
     "formal_model_eligible": false,
     "historical_results_used": false,
@@ -70,20 +72,8 @@
         "updated": 0
       },
       {
-        "race_id": "14-11",
-        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270102&jcd=14&rno=11",
-        "status": "TimeoutError",
-        "updated": 0
-      },
-      {
         "race_id": "12-6",
         "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270102&jcd=12&rno=6",
-        "status": "TimeoutError",
-        "updated": 0
-      },
-      {
-        "race_id": "21-11",
-        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270102&jcd=21&rno=11",
         "status": "TimeoutError",
         "updated": 0
       },
@@ -96,6 +86,18 @@
       {
         "race_id": "10-11",
         "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270102&jcd=10&rno=11",
+        "status": "TimeoutError",
+        "updated": 0
+      },
+      {
+        "race_id": "23-11",
+        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270102&jcd=23&rno=11",
+        "status": "TimeoutError",
+        "updated": 0
+      },
+      {
+        "race_id": "8-9",
+        "source": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270102&jcd=08&rno=9",
         "status": "TimeoutError",
         "updated": 0
       }
@@ -113,29 +115,31 @@
     "expired_ids": [],
     "first_only": false,
     "karatsu_official_shadow": {
+      "captured_at_jst": "2027-01-02T13:27:06.352898+09:00",
+      "event_date": "2027-01-02",
       "formal_input": false,
-      "status": "NO_TARGET"
+      "race_id": "23-11",
+      "reason": "ValueError: six program names not found",
+      "response_sha256": "f56af2c60116f56fab8fa986401c5171d68a178815774a881e641fba10d4286d",
+      "source_url": "https://www.boatrace-karatsu.jp/sp/index.php?page=yosou-cyokuzen&race=11&run=0",
+      "status": "UNAVAILABLE"
     },
-    "remaining": 8,
+    "remaining": 6,
     "remaining_ids": [
-      "9-8",
+      "8-9",
       "10-11",
       "12-6",
-      "14-11",
       "16-7",
       "17-8",
-      "21-11",
       "23-11"
     ],
-    "target_count": 8,
+    "target_count": 6,
     "target_ids": [
-      "9-8",
+      "8-9",
       "10-11",
       "12-6",
-      "14-11",
       "16-7",
       "17-8",
-      "21-11",
       "23-11"
     ],
     "updated": []
